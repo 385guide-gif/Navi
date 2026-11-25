@@ -100,6 +100,9 @@ h2{font-size:15px;margin:0;font-weight:850;letter-spacing:.02em}
 .top3-swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .top3-swipe::-webkit-scrollbar{display:none}
 .top3-page{min-width:100%;scroll-snap-align:start}
+.btm-swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.btm-swipe::-webkit-scrollbar{display:none}
+.btm-page{min-width:100%;scroll-snap-align:start}
 .top3-park{margin-bottom:8px}
 .top3-dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
 .dpa-pill{display:inline-block;font-size:9.5px;font-weight:800;line-height:1.3;padding:2px 7px;border-radius:999px;vertical-align:2px;white-space:nowrap;margin-left:6px}
@@ -190,7 +193,8 @@ button.refresh{border:0;border-radius:10px;background:#f1cc89;color:#282016;font
 
 <section class="panel">
  <div class="panelhead"><h2>ビッグサンダー・マウンテン</h2><span class="stamp" id="btmGraphStamp">本日</span></div>
- <div id="btmGraph"><div class="loading">待ち時間の記録を取得しています…</div></div>
+ <div class="btm-swipe" id="btmSwipe"><div class="btm-page"><div id="btmGraph"><div class="loading">待ち時間の記録を取得しています…</div></div></div></div>
+ <div class="top3-dots" id="btmDots"></div>
 </section>
 
 <section class="panel">
@@ -621,6 +625,7 @@ let seaRange={open:540,close:1260};
 let seaEntities=[];
 let btmHistory=[],btmHistoryAt=0,btmEntityId=null;
 let btmCut=null,btmYday=null,btmYdayDate='',btmYdayFetching=false;
+let btmDayInfo={},btmDayCache={},btmDayLoading={},btmPastRendered={},btmCurIdx=6,btmTodayStamp='';
 let paradeBands=[];
 let btmChart=null;
 let btmSamples=null;
@@ -639,7 +644,7 @@ function loadBtmSamples(){
  }catch(e){btmSamples=[]}
  return btmSamples;
 }
-function parseHist(data){
+function parseHist(data,openMin){
  const rows=data.history||data.changes||[];
  const raw=[];
  const op=data.opening;
@@ -649,7 +654,7 @@ function parseHist(data){
  const pts=[];let lastWait=-1;
  raw.forEach((r,i)=>{
   const w=(r.status==='OPERATING'&&Number.isFinite(r.w))?r.w:null;
-  pts.push({m:r.time?tokyoMinutes(new Date(r.time)):parkRange.open,w});
+  pts.push({m:r.time?tokyoMinutes(new Date(r.time)):(openMin==null?parkRange.open:openMin),w});
   if(w!=null)lastWait=i;
  });
  let cut=null;
@@ -673,7 +678,7 @@ async function loadBtmYesterday(){
  btmYdayFetching=true;
  try{
   const data=await json(TP+'/entity/'+btmEntityId+'/history?date='+yd,'昨日の履歴を取得できません');
-  btmYday=parseHist(data);btmYdayDate=yd;renderBtmGraph();
+  btmYday=parseHist(data);btmYdayDate=yd;loadPastDay(yd);renderBtmGraph();
  }catch(e){/* 昨日の履歴が取れない場合は今日の線のみ表示 */}
  btmYdayFetching=false;
 }
@@ -793,7 +798,7 @@ function renderBtmGraph(){
  if(btmCut!=null||(btmYday&&btmYday.cut!=null))lineItems.push(`<span style="margin-right:10px;white-space:nowrap"><span style="color:#ff5a4a;margin-right:2px">▽</span>ラインカット</span>`);
  const allItems=lineItems.concat(legendNames.map(n=>`<span style="margin-right:10px;white-space:nowrap"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${colorOf[n]};margin-right:4px"></span>${esc(shortName(n))} ${paradeBands.filter(b=>b.name===n).map(b=>fmtMin(b.start)).join('・')}</span>`));
  el.innerHTML+=`<div style="font-size:10.5px;color:#d7e0e7;margin-top:5px;line-height:1.7">${allItems.join('')}</div>`;
- $('btmGraphStamp').textContent=fmtMin(open)+'〜'+fmtMin(close);
+ btmTodayStamp='本日 '+fmtMin(open)+'〜'+fmtMin(close);updateBtmStamp();
  const svgEl=el.querySelector('svg');
  if(svgEl&&btmChart){
   const showAt=clientX=>{
@@ -816,6 +821,139 @@ function renderBtmGraph(){
   svgEl.addEventListener('mousemove',e=>{showAt(e.clientX)});
  }
 }
+
+const PAST_DAYS=6;
+function pastDateStr(i){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Date.now()-i*86400000))}
+function dayLabel(ds){const d=new Date(ds+'T12:00:00+09:00');const w=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',weekday:'short'}).format(d);const p=ds.split('-');return Number(p[1])+'月'+Number(p[2])+'日（'+w+'）'}
+function resolveDayRange(ds,parsed){
+ const info=btmDayInfo[ds];
+ if(info&&info.open!=null&&info.close!=null)return{open:info.open,close:info.close,bands:info.bands||[]};
+ let open=540,close=1260;
+ if(parsed&&parsed.pts.length){const f=parsed.pts.find(x=>x.w!=null);if(f)open=Math.floor(f.m/30)*30;const l=parsed.pts[parsed.pts.length-1];if(l)close=Math.max(Math.floor(l.m/30)*30,open+60)}
+ return{open,close,bands:info?info.bands||[]:[]};
+}
+async function loadPastDay(ds){
+ if(btmDayCache[ds]){if(!btmPastRendered[ds])renderPastPage(ds);return}
+ if(btmDayLoading[ds])return;
+ if(ds===ydayStr()&&btmYday){const r=resolveDayRange(ds,btmYday);btmDayCache[ds]={pts:btmYday.pts,cut:btmYday.cut,open:r.open,close:r.close,bands:r.bands};renderPastPage(ds);return}
+ if(!btmEntityId)return;
+ btmDayLoading[ds]=true;
+ try{
+  const data=await json(TP+'/entity/'+btmEntityId+'/history?date='+ds,'履歴を取得できません');
+  const r0=resolveDayRange(ds,null);
+  const parsed=parseHist(data,r0.open);
+  const r=resolveDayRange(ds,parsed);
+  btmDayCache[ds]={pts:parsed.pts,cut:parsed.cut,open:r.open,close:r.close,bands:r.bands};
+ }catch(e){btmDayCache[ds]={error:true}}
+ btmDayLoading[ds]=false;
+ renderPastPage(ds);
+}
+function renderPastPage(ds){
+ const el=document.getElementById('btmPage_'+ds);if(!el)return;
+ const e=btmDayCache[ds];if(!e)return;
+ btmPastRendered[ds]=true;
+ if(e.error){el.innerHTML='<div class="empty">この日の履歴を取得できませんでした</div>';updateBtmStamp();return}
+ const open=e.open,close=e.close,x0=open-15,x1=close+15;
+ const all=e.pts.slice().sort((a,b)=>a.m-b.m);
+ const stops=[];{let cs=null;for(const p of all){if(p.w==null){if(!cs)cs={start:p.m,end:null}}else if(cs){cs.end=p.m;stops.push(cs);cs=null}}if(cs)stops.push(cs)}
+ const samples=all.filter(x=>x.m>=open&&x.m<=close);
+ const valid=samples.filter(x=>x.w!=null);
+ if(!valid.length){el.innerHTML='<div class="empty">この日の待ち時間の記録はありません</div>';updateBtmStamp();return}
+ const W=640,H=190,pl=36,pr=10,pt=12,pb=24,iw=W-pl-pr,ih=H-pt-pb;
+ const waits=valid.map(x=>x.w);
+ const yMax=Math.ceil(Math.max(60,...waits)/30)*30;
+ const X=m=>pl+(m-x0)/(x1-x0)*iw;
+ const Y=w=>pt+ih-(w/yMax)*ih;
+ let g='';
+ const palette=['#ff9ecb','#8ecbff','#c39bff','#7fe0b2','#ffb37f'];
+ const colorOf={};let ci=0;
+ const shortName=n=>n.includes('トイズ')?'トイズ':n.includes('ハーモニー')?'ハーモニー':n.includes('エレクトリカル')?'エレクトリカル':n.includes('スターブライト')?'花火':n;
+ (e.bands||[]).filter(b=>b.start<close&&b.start+40>open).sort((a,b)=>a.start-b.start).forEach(b=>{
+  if(!(b.name in colorOf))colorOf[b.name]=palette[ci++%palette.length];
+  const c=colorOf[b.name];
+  const bx1=X(Math.max(b.start,open)),bx2=X(Math.min(b.start+40,close));
+  g+=`<rect x="${bx1.toFixed(1)}" y="${pt}" width="${Math.max(bx2-bx1,2).toFixed(1)}" height="${ih}" fill="${c}" opacity="0.16"/><text x="${(bx1+3).toFixed(1)}" y="${pt+10}" fill="${c}" font-size="8.5" font-weight="bold">${shortName(b.name)}</text>`;
+ });
+ for(let w=0;w<=yMax;w+=30){const y=Y(w);g+=`<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="rgba(255,255,255,.14)" stroke-width="1"/><text x="${pl-5}" y="${y+3}" fill="#c9d3db" font-size="9" text-anchor="end">${w}</text>`}
+ for(let m=Math.ceil(x0/60)*60;m<=x1;m+=60){const x=X(m);g+=`<line x1="${x}" y1="${pt}" x2="${x}" y2="${pt+ih}" stroke="rgba(255,255,255,.06)" stroke-width="1"/><text x="${x}" y="${H-8}" fill="#c9d3db" font-size="9" text-anchor="middle">${fmtMin(m)}</text>`}
+ let seg=[];
+ const flush=()=>{
+  if(seg.length){
+   const pts=[];
+   seg.forEach((p,i)=>{if(i===0)pts.push(`${X(p.m).toFixed(1)},${Y(p.w).toFixed(1)}`);else{pts.push(`${X(p.m).toFixed(1)},${Y(seg[i-1].w).toFixed(1)}`);pts.push(`${X(p.m).toFixed(1)},${Y(p.w).toFixed(1)}`)}});
+   const lp2=seg[seg.length-1];
+   if(pts.length>=2){g+=`<polygon points="${X(seg[0].m).toFixed(1)},${Y(0)} ${pts.join(' ')} ${X(lp2.m).toFixed(1)},${Y(0)}" fill="rgba(255,215,139,.13)" stroke="none"/><polyline points="${pts.join(' ')}" fill="none" stroke="#ffd78b" stroke-width="2" stroke-linejoin="round" stroke-linecap="square"/>`}
+   else{g+=`<circle cx="${X(seg[0].m)}" cy="${Y(seg[0].w)}" r="3" fill="#ffd78b"/>`}
+  }
+  seg=[];
+ };
+ samples.forEach(p=>{if(p.w==null)flush();else seg.push(p)});flush();
+ const lp=valid[valid.length-1];
+ g+=`<circle cx="${X(lp.m)}" cy="${Y(lp.w)}" r="4" fill="#ffd78b" stroke="#17202a" stroke-width="1.5"/><text x="${Math.min(X(lp.m),W-40)}" y="${Math.max(Y(lp.w)-8,10)}" fill="#ffe0a5" font-size="11" font-weight="bold" text-anchor="middle">${lp.w}分</text>`;
+ const tri=(cx,topY,fill)=>`<polygon points="${cx.toFixed(1)},${topY.toFixed(1)} ${(cx+7).toFixed(1)},${topY.toFixed(1)} ${(cx+3.5).toFixed(1)},${(topY+6).toFixed(1)}" fill="${fill}"/>`;
+ if(e.cut!=null){
+  if(e.cut>lp.m){g+=`<rect x="${X(lp.m).toFixed(1)}" y="${Y(lp.w).toFixed(1)}" width="${(X(e.cut)-X(lp.m)).toFixed(1)}" height="${(Y(0)-Y(lp.w)).toFixed(1)}" fill="rgba(255,215,139,.13)"/><line x1="${X(lp.m).toFixed(1)}" y1="${Y(lp.w).toFixed(1)}" x2="${X(e.cut).toFixed(1)}" y2="${Y(lp.w).toFixed(1)}" stroke="#ffd78b" stroke-width="2" stroke-linecap="square"/>`}
+  const cx=X(Math.max(e.cut,lp.m)),topY=Y(lp.w)-1;
+  g+=tri(cx,topY,'#ff5a4a');
+  g+=`<text x="${(cx-3).toFixed(1)}" y="${(topY+13).toFixed(1)}" fill="#ff8a7a" font-size="8.5" text-anchor="end">ラインカット ${fmtMin(e.cut)}</text>`;
+ }
+ let html=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="ビッグサンダー・マウンテン待ち時間グラフ">${g}</svg><div style="font-size:11px;color:#e4e8eb;margin-top:6px">最高 ${Math.max(...waits)}分 ／ 平均 ${Math.round(waits.reduce((a,b)=>a+b,0)/waits.length)}分（記録 ${samples.length}件）</div>`;
+ const stopTxt=[];
+ stops.filter(st=>st.start>open).forEach(st=>{
+  if(st.end==null&&e.cut!=null&&st.start===e.cut)stopTxt.push(`ラインカット ${fmtMin(st.start)}`);
+  else if(st.end!=null)stopTxt.push(`一時運営中止 ${fmtMin(st.start)}〜${fmtMin(st.end)}`);
+  else if(st.start>=close-15)stopTxt.push(`ラインカット ${fmtMin(Math.min(st.start,close))}`);
+  else stopTxt.push(`運営終了 ${fmtMin(st.start)}`);
+ });
+ if(!stopTxt.length)stopTxt.push(`ラインカット ${fmtMin(close)}`);
+ html+=`<div style="font-size:11px;color:#ffb37f;margin-top:4px">${stopTxt.join(' ／ ')}</div>`;
+ const legendNames=Object.keys(colorOf);
+ const items=[];
+ if(e.cut!=null)items.push(`<span style="margin-right:10px;white-space:nowrap"><span style="color:#ff5a4a;margin-right:2px">▽</span>ラインカット</span>`);
+ legendNames.forEach(n=>items.push(`<span style="margin-right:10px;white-space:nowrap"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${colorOf[n]};margin-right:4px"></span>${esc(shortName(n))} ${(e.bands||[]).filter(b=>b.name===n).map(b=>fmtMin(b.start)).join('・')}</span>`));
+ if(items.length)html+=`<div style="font-size:10.5px;color:#d7e0e7;margin-top:5px;line-height:1.7">${items.join('')}</div>`;
+ el.innerHTML=html;
+ updateBtmStamp();
+}
+function updateBtmStamp(){
+ const el=$('btmGraphStamp');if(!el)return;
+ if(btmCurIdx>=PAST_DAYS){el.textContent=btmTodayStamp||'本日';return}
+ const ds=pastDateStr(PAST_DAYS-btmCurIdx);
+ const e=btmDayCache[ds];
+ el.textContent=dayLabel(ds)+(e&&!e.error&&e.open!=null?' '+fmtMin(e.open)+'〜'+fmtMin(e.close):'');
+}
+function initBtmPager(){
+ const sw=$('btmSwipe');if(!sw||sw.dataset.init)return;sw.dataset.init='1';
+ const todayPage=sw.firstElementChild;
+ for(let i=PAST_DAYS;i>=1;i--){
+  const ds=pastDateStr(i);
+  const d=document.createElement('div');d.className='btm-page';d.id='btmPage_'+ds;
+  d.innerHTML='<div class="loading">待ち時間の記録を取得しています…</div>';
+  sw.insertBefore(d,todayPage);
+ }
+ const dots=$('btmDots');
+ if(dots){
+  let h='';for(let i=0;i<=PAST_DAYS;i++)h+='<span class="dot'+(i===PAST_DAYS?' on':'')+'" data-btm-dot="'+i+'"></span>';
+  dots.innerHTML=h;
+  dots.addEventListener('click',ev=>{
+   const t=ev.target;if(!t||!t.dataset||t.dataset.btmDot==null)return;
+   sw.scrollTo({left:Number(t.dataset.btmDot)*sw.clientWidth,behavior:'smooth'});
+  });
+ }
+ btmCurIdx=PAST_DAYS;
+ let touched=false;
+ sw.addEventListener('touchstart',()=>{touched=true},{passive:true});
+ const pin=()=>{if(!touched)sw.scrollLeft=sw.scrollWidth};
+ pin();requestAnimationFrame(pin);setTimeout(pin,400);
+ sw.addEventListener('scroll',()=>{
+  const idx=Math.max(0,Math.min(PAST_DAYS,Math.round(sw.scrollLeft/Math.max(sw.clientWidth,1))));
+  if(idx===btmCurIdx)return;
+  btmCurIdx=idx;updateBtmStamp();
+  if(dots)dots.querySelectorAll('.dot').forEach((d,i)=>{d.className='dot'+(i===idx?' on':'')});
+  if(idx<PAST_DAYS){loadPastDay(pastDateStr(PAST_DAYS-idx));if(idx>0)loadPastDay(pastDateStr(PAST_DAYS-idx+1))}
+ },{passive:true});
+}
+
 function renderHours(schedule){
  const today=dateTokyo();
  const rows=schedule.filter(x=>x.date===today);
@@ -901,7 +1039,19 @@ async function loadShows(){
     paradeBands.push({name:x.name,start:st});
    });
   });
+  const hmS=s=>{const m=String(s||'').match(/(\d{1,2}):(\d{2})/);return m?Number(m[1])*60+Number(m[2]):null};
+  const dinfo={};
+  rows.forEach(x=>{
+   if(!x.date)return;
+   const e2=dinfo[x.date]||(dinfo[x.date]={open:hmS(x.park_open),close:hmS(x.park_close),bands:[],_seen:new Set()});
+   if(x.category==='パレード/ショー'&&!SHOW_HIDE.includes(x.name)&&isParade(x.name)){
+    (x.times||'').split('/').forEach(t=>{const st=hmS(t);if(st==null)return;const k=x.name+'@'+st;if(e2._seen.has(k))return;e2._seen.add(k);e2.bands.push({name:x.name,start:st})});
+   }
+  });
+  Object.values(dinfo).forEach(e2=>delete e2._seen);
+  btmDayInfo=dinfo;
   renderBtmGraph();
+  Object.keys(btmPastRendered).forEach(d=>{if(btmDayCache[d]&&!btmDayCache[d].error)renderPastPage(d)});
   const rowHtml=x=>`<div class="row"><div><div class="rowname">${esc(x.name)}${badges(x)}</div><div class="showtimes">${esc(x.times||x.note||'')}</div></div></div>`;
   const isMainShow=x=>isParade(x.name)||/スターブライト|花火/.test(x.name||'');
   const mainShows=shows.filter(isMainShow);
@@ -1113,6 +1263,7 @@ $('topAll').addEventListener('click',e=>{const row=e.target.closest('[data-ride-
 $('seaTopAll').addEventListener('click',e=>{const row=e.target.closest('[data-ride-id]');if(row)openRideGraph(row.dataset.rideId,row.dataset.rideName,seaRange)});
 [['moreTdl','topAll'],['moreSea','seaTopAll']].forEach(([b,l])=>{const btn=$(b);if(btn)btn.addEventListener('click',()=>{const el=$(l);const open=el.style.display!=='none';el.style.display=open?'none':'flex';btn.textContent=open?'+':'−'})});
 (()=>{const sw=$('top3Swipe');if(!sw)return;sw.addEventListener('scroll',()=>{const p=Math.round(sw.scrollLeft/Math.max(sw.clientWidth,1));const d1=$('dotTdl'),d2=$('dotTds');if(d1&&d2){d1.className='dot'+(p===0?' on':'');d2.className='dot'+(p===1?' on':'')}},{passive:true})})();
+(()=>{initBtmPager()})();
 $('closedRides').addEventListener('click',e=>{const row=e.target.closest('[data-ride-id]');if(row)openRideGraph(row.dataset.rideId,row.dataset.rideName)});
 $('rideModalClose').addEventListener('click',closeRideGraph);
 $('rideModal').addEventListener('click',e=>{if(e.target===$('rideModal'))closeRideGraph()});
