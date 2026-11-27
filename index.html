@@ -103,6 +103,10 @@ h2{font-size:15px;margin:0;font-weight:850;letter-spacing:.02em}
 .btm-swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .btm-swipe::-webkit-scrollbar{display:none}
 .btm-page{min-width:100%;scroll-snap-align:start}
+.closed-swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.closed-swipe::-webkit-scrollbar{display:none}
+.closed-page{min-width:100%;scroll-snap-align:start}
+.top3-swipe,.closed-swipe{align-items:flex-start;transition:height .35s ease}
 .top3-park{margin-bottom:8px}
 .top3-dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
 .dpa-pill{display:inline-block;font-size:9.5px;font-weight:800;line-height:1.3;padding:2px 7px;border-radius:999px;vertical-align:2px;white-space:nowrap;margin-left:6px}
@@ -215,7 +219,11 @@ button.refresh{border:0;border-radius:10px;background:#f1cc89;color:#282016;font
 
 <section class="panel">
  <div class="panelhead"><h2>アトラクション休止情報</h2><span class="stamp" id="statusStamp">確認中</span></div>
- <div id="closedRides" class="list"><div class="loading">運営状況を取得しています…</div></div>
+ <div class="closed-swipe" id="closedSwipe">
+  <div class="closed-page"><div class="top3-park"><span class="park-pill tdl">TDL</span></div><div id="closedRides" class="list"><div class="loading">運営状況を取得しています…</div></div></div>
+  <div class="closed-page"><div class="top3-park"><span class="park-pill tds">TDS</span></div><div id="seaClosedRides" class="list"><div class="loading">運営状況を取得しています…</div></div></div>
+ </div>
+ <div class="top3-dots"><span class="dot on" id="cdotTdl"></span><span class="dot" id="cdotSea"></span></div>
 </section>
 
 <section class="panel">
@@ -477,6 +485,7 @@ function renderLive(data){
  if(btm){btmEntityId=btm.entityId||btm.id||btmEntityId;loadBtmHistory();loadBtmYesterday();recordBtm(btm.queue?.STANDBY?.waitTime,btm.status)}else{renderBtmGraph()}
  $('rideStamp').textContent='更新 '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
  $('statusStamp').textContent='更新 '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+ fitSwipe($('top3Swipe'));fitSwipe($('closedSwipe'));
 }
 const PREP_IDS=new Set(['02a96ff7-da13-48b5-b1a8-f29d9f6109fc','077c390c-c214-40c4-83e9-93d8f8621141','037a13bf-b06e-4902-aa12-02d758d1718d','74f17654-ceb1-4f12-9c19-ce6ed0587f33','cf1e721e-ba51-4e48-a2bc-b07883091e88','6ee0697f-57ba-4c7b-8216-7c55b21288d4','83f11a48-0d22-4429-8e59-43fd611d6795','4f0b3416-0b0a-419b-ba8c-6ee00b7d7144']);
 let operatedToday=new Set(),operatedDate='';
@@ -495,6 +504,11 @@ function renderSeaLive(data){
  $('seaTopRides').innerHTML=top.length?top.map((x,i)=>rideRow(x,name(x),i)).join(''):'<div class="empty">現在、待ち時間を取得できるアトラクションがありません</div>';
  $('seaTopAll').innerHTML=rest.map((x,i)=>rideRow(x,name(x),i+3)).join('');
  $('moreSea').style.display=rest.length?'block':'none';
+ const down=rides.filter(x=>['DOWN','CLOSED','REFURBISHMENT'].includes(x.status));
+ lastSeaDown=down.map(x=>({id:x.entityId||x.id,nm:name(x),status:x.status}));
+ $('seaClosedRides').innerHTML=closedRidesHtml(lastSeaDown,seaDowntime,seaRange,true);
+ loadSeaDowntimes();
+ fitSwipe($('top3Swipe'));fitSwipe($('closedSwipe'));
 }
 function updateBtmEndTime(){
  if(!btmHero||btmHero.status!=='CLOSED')return;
@@ -506,6 +520,7 @@ function updateBtmEndTime(){
  const el=$('btmStatus');if(el){el.innerHTML='運営終了<br>'+t;el.style.textAlign='center';el.style.lineHeight='1.3'}
 }
 let downtime={},downtimeFetchedAt=0,downtimeLoading=false,lastDown=[];
+let seaDowntime={},seaDowntimeFetchedAt=0,seaDowntimeLoading=false,lastSeaDown=[];
 const CLOSURE_EMBED={
  'スイスファミリー・ツリーハウス':{period:'2022年4月1日～未定',start:'2022-04-01',end:''},
  'Swiss Family Treehouse':{period:'2022年4月1日～未定',start:'2022-04-01',end:''},
@@ -564,46 +579,54 @@ function renderAnniv(){
  el.className='anniv-strip has';
  el.innerHTML='<span class="anniv-label">\u{1F389} 今日のディズニー記念日</span>'+hits.map(x=>{const n=yr-(+x.date.slice(0,4));return `<span class="anniv-pill">${esc(x.name)} ${n===0?'本日':n+'周年'}</span>`}).join('');
 }
-function computeDowntime(data){
+function computeDowntime(data,range){
+ const rg=range||parkRange;
  const pts=[];
  const op=data.opening;
  const opState=op&&(op.queue||op.status)?op:(op?Object.values(op)[0]:null);
- if(opState)pts.push({m:parkRange.open,op:opState.status==='OPERATING'});
+ if(opState)pts.push({m:rg.open,op:opState.status==='OPERATING'});
  (data.history||[]).forEach(r=>{if(r.time)pts.push({m:tokyoMinutes(new Date(r.time)),op:r.status==='OPERATING'})});
  pts.sort((a,b)=>a.m-b.m);
  const periods=[];let everOp=false,stopStart=null,wasOp=false;
  for(const p of pts){
-  if(p.m<parkRange.open||p.m>parkRange.close+30)continue;
+  if(p.m<rg.open||p.m>rg.close+30)continue;
   if(p.op){everOp=true;if(stopStart!=null){periods.push({start:stopStart,end:p.m});stopStart=null}wasOp=true}
   else{if(wasOp&&stopStart==null)stopStart=p.m;wasOp=false}
  }
  if(stopStart!=null)periods.push({start:stopStart,end:null});
  return{periods,allDay:!everOp};
 }
-function closedRidesHtml(rows){
+function closedRidesHtml(rows,dtMap,range,sea){
+ dtMap=dtMap||downtime;range=range||parkRange;
  if(!rows.length)return '<div class="row"><div class="rowname">現在、休止中のアトラクションはありません</div><span class="status open">運営中</span></div>';
- const isRehab=r=>{if(r.status==='REFURBISHMENT')return true;const c=CLOSURE_PERIODS[r.nm];if(!c)return false;const t=dateTokyo();return(!c.start||t>=c.start)&&(!c.end||t<=c.end)};
+ const isRehab=r=>{if(sea)return false;if(r.status==='REFURBISHMENT')return true;const c=CLOSURE_PERIODS[r.nm];if(!c)return false;const t=dateTokyo();return(!c.start||t>=c.start)&&(!c.end||t<=c.end)};
  const sorted=[...rows].sort((a,b)=>(isRehab(a)?1:0)-(isRehab(b)?1:0));
  return sorted.map(r=>{
-  const dt=downtime[r.id];
+  const dt=dtMap[r.id];
   let red='';
   if(dt&&dt.periods.length)red=` <span style="color:#ff8a7a;font-weight:700">${dt.periods.map(p=>p.end?fmtMin(p.start)+'〜'+fmtMin(p.end):(r.status==='CLOSED'?fmtMin(p.start):fmtMin(p.start)+'〜')).join('・')}</span>`;
   const rehab=isRehab(r);
   let pill=labelStatus(r.status),pillStyle='';
-  const preOpen=!rehab&&r.status==='CLOSED'&&tokyoMinutes()>=360&&tokyoMinutes()<parkRange.open;
+  const preOpen=!rehab&&r.status==='CLOSED'&&tokyoMinutes()>=360&&tokyoMinutes()<range.open;
   if(preOpen)pill='オープン前';
-  const notYet=!rehab&&PREP_IDS.has(r.id)&&r.status==='CLOSED'&&!(dt&&!dt.allDay)&&!operatedToday.has(r.id);
+  const notYet=!sea&&!rehab&&PREP_IDS.has(r.id)&&r.status==='CLOSED'&&!(dt&&!dt.allDay)&&!operatedToday.has(r.id);
   if(notYet)pill='準備中';
   const twoLine=t=>{pill+='<br>'+t;pillStyle='text-align:center;line-height:1.3'};
   if(rehab){pill='リハブ終日';pillStyle='background:#6a3ec9;color:#f3eaff'}
   else if(r.status==='CLOSED'&&dt&&!preOpen&&!notYet){
-   if(dt.allDay&&tokyoMinutes()>=parkRange.open)twoLine('終日');
+   if(dt.allDay&&tokyoMinutes()>=range.open)twoLine('終日');
    else if(dt.periods.length)twoLine(fmtMin(dt.periods[dt.periods.length-1].start));
   }
   const period=rehab?(CLOSURE_PERIODS[r.nm]?.period||''):'';
   const periodHtml=period?` <span style="color:#ffd9a0">休止期間 ${esc(period)}</span>`:'';
   return `<div class="row tap" data-ride-id="${esc(r.id||'')}" data-ride-name="${esc(r.nm)}"><div><div class="rowname">${esc(r.nm)}</div><div class="rowmeta">運営状況${red}${periodHtml}</div></div><span class="status down" style="${pillStyle}">${pill}</span></div>`;
  }).join('');
+}
+function fitSwipe(sw){
+ if(!sw||!sw.children||!sw.children.length)return;
+ const idx=Math.max(0,Math.min(sw.children.length-1,Math.round(sw.scrollLeft/Math.max(sw.clientWidth,1))));
+ const pg=sw.children[idx];if(!pg)return;
+ const h=pg.offsetHeight;if(h>0)sw.style.height=h+'px';
 }
 async function loadDowntimes(){
  if(!lastDown.length||downtimeLoading)return;
@@ -613,12 +636,26 @@ async function loadDowntimes(){
  downtimeLoading=true;
  try{
   const data=await json(TP+'/entity/'+parkId+'/history?date='+dateTokyo(),'履歴を取得できません');
-  (data.entities||[]).forEach(e=>{downtime[e.id]=computeDowntime(e)});
+  (data.entities||[]).forEach(e=>{downtime[e.id]=computeDowntime(e,parkRange)});
   downtimeFetchedAt=Date.now();
  }catch(e){/* 取れない場合は時間なしで表示 */}
  downtimeLoading=false;
- if(lastDown.length)$('closedRides').innerHTML=closedRidesHtml(lastDown);
+ if(lastDown.length){$('closedRides').innerHTML=closedRidesHtml(lastDown);fitSwipe($('closedSwipe'))}
  updateBtmEndTime();
+}
+async function loadSeaDowntimes(){
+ if(!lastSeaDown.length||seaDowntimeLoading)return;
+ if(seaDowntimeFetchedAt&&Date.now()-seaDowntimeFetchedAt<30*60*1000)return;
+ const parkId=seaPark?.id;
+ if(!parkId)return;
+ seaDowntimeLoading=true;
+ try{
+  const data=await json(TP+'/entity/'+parkId+'/history?date='+dateTokyo(),'履歴を取得できません');
+  (data.entities||[]).forEach(e=>{seaDowntime[e.id]=computeDowntime(e,seaRange)});
+  seaDowntimeFetchedAt=Date.now();
+ }catch(e){/* 取れない場合は時間なしで表示 */}
+ seaDowntimeLoading=false;
+ if(lastSeaDown.length){$('seaClosedRides').innerHTML=closedRidesHtml(lastSeaDown,seaDowntime,seaRange,true);fitSwipe($('closedSwipe'))}
 }
 let parkRange={open:540,close:1260};
 let seaRange={open:540,close:1260};
@@ -1261,10 +1298,13 @@ $('topRides').addEventListener('click',e=>{const row=e.target.closest('[data-rid
 $('seaTopRides').addEventListener('click',e=>{const row=e.target.closest('[data-ride-id]');if(row)openRideGraph(row.dataset.rideId,row.dataset.rideName,seaRange)});
 $('topAll').addEventListener('click',e=>{const row=e.target.closest('[data-ride-id]');if(row)openRideGraph(row.dataset.rideId,row.dataset.rideName)});
 $('seaTopAll').addEventListener('click',e=>{const row=e.target.closest('[data-ride-id]');if(row)openRideGraph(row.dataset.rideId,row.dataset.rideName,seaRange)});
-[['moreTdl','topAll'],['moreSea','seaTopAll']].forEach(([b,l])=>{const btn=$(b);if(btn)btn.addEventListener('click',()=>{const el=$(l);const open=el.style.display!=='none';el.style.display=open?'none':'flex';btn.textContent=open?'+':'−'})});
-(()=>{const sw=$('top3Swipe');if(!sw)return;sw.addEventListener('scroll',()=>{const p=Math.round(sw.scrollLeft/Math.max(sw.clientWidth,1));const d1=$('dotTdl'),d2=$('dotTds');if(d1&&d2){d1.className='dot'+(p===0?' on':'');d2.className='dot'+(p===1?' on':'')}},{passive:true})})();
+[['moreTdl','topAll'],['moreSea','seaTopAll']].forEach(([b,l])=>{const btn=$(b);if(btn)btn.addEventListener('click',()=>{const el=$(l);const open=el.style.display!=='none';el.style.display=open?'none':'flex';btn.textContent=open?'+':'−';fitSwipe($('top3Swipe'))})});
+(()=>{const sw=$('top3Swipe');if(!sw)return;sw.addEventListener('scroll',()=>{const p=Math.round(sw.scrollLeft/Math.max(sw.clientWidth,1));const d1=$('dotTdl'),d2=$('dotTds');if(d1&&d2){d1.className='dot'+(p===0?' on':'');d2.className='dot'+(p===1?' on':'')}fitSwipe(sw)},{passive:true})})();
+(()=>{const sw=$('closedSwipe');if(!sw)return;sw.addEventListener('scroll',()=>{const p=Math.round(sw.scrollLeft/Math.max(sw.clientWidth,1));const d1=$('cdotTdl'),d2=$('cdotSea');if(d1&&d2){d1.className='dot'+(p===0?' on':'');d2.className='dot'+(p===1?' on':'')}fitSwipe(sw)},{passive:true})})();
+window.addEventListener('resize',()=>{fitSwipe($('top3Swipe'));fitSwipe($('closedSwipe'))});
 (()=>{initBtmPager()})();
 $('closedRides').addEventListener('click',e=>{const row=e.target.closest('[data-ride-id]');if(row)openRideGraph(row.dataset.rideId,row.dataset.rideName)});
+$('seaClosedRides').addEventListener('click',e=>{const row=e.target.closest('[data-ride-id]');if(row)openRideGraph(row.dataset.rideId,row.dataset.rideName,seaRange)});
 $('rideModalClose').addEventListener('click',closeRideGraph);
 $('rideModal').addEventListener('click',e=>{if(e.target===$('rideModal'))closeRideGraph()});
 renderHdrDate();
