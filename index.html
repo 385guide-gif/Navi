@@ -1133,13 +1133,111 @@ async function loadShows(){
  }catch(e){$('greetList').innerHTML=`<div class="error">${esc(e.message||'取得エラー')}</div>`;throw e}
 }
 const rideHistCache={};
-function closeRideGraph(){const m=$('rideModal');if(m)m.style.display='none'}
+function closeRideGraph(){rideModalId=null;const m=$('rideModal');if(m)m.style.display='none'}
+let rideModalId=null;
+const ridePastCache={};
+function rideDayRange(ds,parsed,isSea){
+ if(!isSea){const info=btmDayInfo[ds];if(info&&info.open!=null&&info.close!=null)return{open:info.open,close:info.close}}
+ let open=540,close=1260;
+ if(parsed&&parsed.pts.length){const f=parsed.pts.find(x=>x.w!=null);if(f)open=Math.floor(f.m/30)*30;const l=parsed.pts[parsed.pts.length-1];if(l)close=Math.max(Math.floor(l.m/30)*30,open+60)}
+ return{open,close};
+}
+async function loadRidePastDay(id,ds,isSea){
+ const key=id+'_'+ds;
+ if(ridePastCache[key]){const el=document.getElementById('ridePage_'+ds);if(el&&rideModalId===id&&!el.dataset.done)renderRidePastPage(el,ridePastCache[key]);return}
+ if(ridePastCache[key+'_loading'])return;
+ ridePastCache[key+'_loading']=true;
+ try{
+  const data=await json(TP+'/entity/'+id+'/history?date='+ds,'履歴を取得できません');
+  const r0=rideDayRange(ds,null,isSea);
+  const parsed=parseHist(data,r0.open);
+  const r=rideDayRange(ds,parsed,isSea);
+  ridePastCache[key]={pts:parsed.pts,cut:parsed.cut,open:r.open,close:r.close,ds};
+ }catch(e){ridePastCache[key]={error:true,ds}}
+ delete ridePastCache[key+'_loading'];
+ const el=document.getElementById('ridePage_'+ds);
+ if(el&&rideModalId===id)renderRidePastPage(el,ridePastCache[key]);
+}
+function renderRidePastPage(el,e){
+ el.dataset.done='1';
+ const head='<div style="font-size:12px;color:#ffe0a5;font-weight:700;margin-bottom:4px">'+dayLabel(e.ds)+(!e.error&&e.open!=null?' '+fmtMin(e.open)+'〜'+fmtMin(e.close):'')+'</div>';
+ if(e.error){el.innerHTML=head+'<div class="empty">この日の履歴を取得できませんでした</div>';return}
+ const open=e.open,close=e.close,x0=open-15,x1=close+15;
+ const all=e.pts.slice().sort((a,b)=>a.m-b.m);
+ const stops=[];{let cs=null;for(const p of all){if(p.w==null){if(!cs)cs={start:p.m,end:null}}else if(cs){cs.end=p.m;stops.push(cs);cs=null}}if(cs)stops.push(cs)}
+ const samples=all.filter(x=>x.m>=open&&x.m<=close);
+ const valid=samples.filter(x=>x.w!=null);
+ if(!valid.length){el.innerHTML=head+'<div class="empty">この日の待ち時間の記録はありません</div>';return}
+ const W=640,H=190,pl=36,pr=10,pt=12,pb=24,iw=W-pl-pr,ih=H-pt-pb;
+ const waits=valid.map(x=>x.w);
+ const yMax=Math.ceil(Math.max(60,...waits)/30)*30;
+ const X=m=>pl+(m-x0)/(x1-x0)*iw;
+ const Y=w=>pt+ih-(w/yMax)*ih;
+ let g='';
+ for(let w=0;w<=yMax;w+=30){const y=Y(w);g+=`<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="rgba(255,255,255,.14)" stroke-width="1"/><text x="${pl-5}" y="${y+3}" fill="#c9d3db" font-size="9" text-anchor="end">${w}</text>`}
+ for(let m=Math.ceil(x0/60)*60;m<=x1;m+=60){const x=X(m);g+=`<line x1="${x}" y1="${pt}" x2="${x}" y2="${pt+ih}" stroke="rgba(255,255,255,.06)" stroke-width="1"/><text x="${x}" y="${H-8}" fill="#c9d3db" font-size="9" text-anchor="middle">${fmtMin(m)}</text>`}
+ let seg=[];
+ const flush=()=>{
+  if(seg.length){
+   const pts=[];
+   seg.forEach((p,i)=>{if(i===0)pts.push(`${X(p.m).toFixed(1)},${Y(p.w).toFixed(1)}`);else{pts.push(`${X(p.m).toFixed(1)},${Y(seg[i-1].w).toFixed(1)}`);pts.push(`${X(p.m).toFixed(1)},${Y(p.w).toFixed(1)}`)}});
+   const lp2=seg[seg.length-1];
+   if(pts.length>=2){g+=`<polygon points="${X(seg[0].m).toFixed(1)},${Y(0)} ${pts.join(' ')} ${X(lp2.m).toFixed(1)},${Y(0)}" fill="rgba(255,215,139,.13)" stroke="none"/><polyline points="${pts.join(' ')}" fill="none" stroke="#ffd78b" stroke-width="2" stroke-linejoin="round" stroke-linecap="square"/>`}
+   else{g+=`<circle cx="${X(seg[0].m)}" cy="${Y(seg[0].w)}" r="3" fill="#ffd78b"/>`}
+  }
+  seg=[];
+ };
+ samples.forEach(p=>{if(p.w==null)flush();else seg.push(p)});flush();
+ const lp=valid[valid.length-1];
+ g+=`<circle cx="${X(lp.m)}" cy="${Y(lp.w)}" r="4" fill="#ffd78b" stroke="#17202a" stroke-width="1.5"/><text x="${Math.min(X(lp.m),W-40)}" y="${Math.max(Y(lp.w)-8,10)}" fill="#ffe0a5" font-size="11" font-weight="bold" text-anchor="middle">${lp.w}分</text>`;
+ const tri=(cx,topY,fill)=>`<polygon points="${cx.toFixed(1)},${topY.toFixed(1)} ${(cx+7).toFixed(1)},${topY.toFixed(1)} ${(cx+3.5).toFixed(1)},${(topY+6).toFixed(1)}" fill="${fill}"/>`;
+ if(e.cut!=null){
+  if(e.cut>lp.m){g+=`<rect x="${X(lp.m).toFixed(1)}" y="${Y(lp.w).toFixed(1)}" width="${(X(e.cut)-X(lp.m)).toFixed(1)}" height="${(Y(0)-Y(lp.w)).toFixed(1)}" fill="rgba(255,215,139,.13)"/><line x1="${X(lp.m).toFixed(1)}" y1="${Y(lp.w).toFixed(1)}" x2="${X(e.cut).toFixed(1)}" y2="${Y(lp.w).toFixed(1)}" stroke="#ffd78b" stroke-width="2" stroke-linecap="square"/>`}
+  const cx=X(Math.max(e.cut,lp.m)),topY=Y(lp.w)-1;
+  g+=tri(cx,topY,'#ff5a4a');
+  g+=`<text x="${(cx-3).toFixed(1)}" y="${(topY+13).toFixed(1)}" fill="#ff8a7a" font-size="8.5" text-anchor="end">ラインカット ${fmtMin(e.cut)}</text>`;
+ }
+ let html=head+`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="待ち時間グラフ">${g}</svg><div style="font-size:11px;color:#e4e8eb;margin-top:6px">最高 ${Math.max(...waits)}分 ／ 平均 ${Math.round(waits.reduce((a,b)=>a+b,0)/waits.length)}分（記録 ${samples.length}件）</div>`;
+ const stopTxt=[];
+ stops.filter(st=>st.start>open).forEach(st=>{
+  if(st.end!=null)stopTxt.push(`一時運営中止 ${fmtMin(st.start)}〜${fmtMin(st.end)}`);
+  else if(st.start>=close-15)stopTxt.push(`ラインカット ${fmtMin(Math.min(st.start,close))}`);
+  else stopTxt.push(`運営終了 ${fmtMin(st.start)}`);
+ });
+ if(!stopTxt.length)stopTxt.push(`ラインカット ${fmtMin(close)}`);
+ html+=`<div style="font-size:11px;color:#ffb37f;margin-top:4px">${stopTxt.join(' ／ ')}</div>`;
+ el.innerHTML=html;
+}
 async function openRideGraph(id,nm,range){
  if(!id)return;
  const modal=$('rideModal');if(!modal)return;
  modal.style.display='flex';
+ rideModalId=id;
+ const isSea=!!range;
  $('rideModalTitle').textContent=(nm||'')+' 待ち時間グラフ';
- const body=$('rideModalBody');body.innerHTML='<div class="loading">本日の履歴を取得しています…</div>';
+ const body=$('rideModalBody');
+ let pages='';
+ for(let i=PAST_DAYS;i>=1;i--){const ds=pastDateStr(i);pages+='<div class="btm-page" id="ridePage_'+ds+'"><div style="font-size:12px;color:#ffe0a5;font-weight:700;margin-bottom:4px">'+dayLabel(ds)+'</div><div class="loading">待ち時間の記録を取得しています…</div></div>'}
+ const tr=range||parkRange;
+ pages+='<div class="btm-page"><div style="font-size:12px;color:#ffe0a5;font-weight:700;margin-bottom:4px">本日 '+dayLabel(dateTokyo())+' '+fmtMin(tr.open)+'〜'+fmtMin(tr.close)+'</div><div id="rideTodayGraph"><div class="loading">本日の履歴を取得しています…</div></div></div>';
+ let dots='';for(let i=0;i<=PAST_DAYS;i++)dots+='<span class="dot'+(i===PAST_DAYS?' on':'')+'" data-ride-dot="'+i+'"></span>';
+ body.innerHTML='<div class="btm-swipe" id="rideSwipe">'+pages+'</div><div class="top3-dots" id="rideDots">'+dots+'</div><div style="font-size:10.5px;color:#d7e0e7;text-align:center;margin-top:6px">左右スワイプで過去6日分の待ち時間が見られます</div>';
+ const sw=$('rideSwipe'),dotsEl=$('rideDots');
+ let curIdx=PAST_DAYS,touched=false;
+ sw.addEventListener('touchstart',()=>{touched=true},{passive:true});
+ const pin=()=>{if(!touched)sw.scrollLeft=sw.scrollWidth};
+ pin();requestAnimationFrame(pin);setTimeout(pin,400);
+ dotsEl.addEventListener('click',ev=>{
+  const t=ev.target;if(!t||!t.dataset||t.dataset.rideDot==null)return;
+  sw.scrollTo({left:Number(t.dataset.rideDot)*sw.clientWidth,behavior:'smooth'});
+ });
+ sw.addEventListener('scroll',()=>{
+  const idx=Math.max(0,Math.min(PAST_DAYS,Math.round(sw.scrollLeft/Math.max(sw.clientWidth,1))));
+  if(idx===curIdx)return;
+  curIdx=idx;
+  dotsEl.querySelectorAll('.dot').forEach((d,i)=>{d.className='dot'+(i===idx?' on':'')});
+  if(idx<PAST_DAYS){loadRidePastDay(id,pastDateStr(PAST_DAYS-idx),isSea);if(idx>0)loadRidePastDay(id,pastDateStr(PAST_DAYS-idx+1),isSea)}
+ },{passive:true});
  try{
   let cache=rideHistCache[id];
   if(!cache||Date.now()-cache.at>10*60*1000){
@@ -1152,8 +1250,9 @@ async function openRideGraph(id,nm,range){
    rows.forEach(r=>{if(!r.time)return;pts.push({m:tokyoMinutes(new Date(r.time)),w:r.status==='OPERATING'&&Number.isFinite(r.queue?.STANDBY?.waitTime)?r.queue.STANDBY.waitTime:null})});
    cache={at:Date.now(),pts};rideHistCache[id]=cache;
   }
-  renderRideGraph(body,cache.pts,range);
- }catch(e){body.innerHTML=`<div class="error">${esc(e.message||'取得エラー')}</div>`}
+  if(rideModalId!==id)return;
+  renderRideGraph($('rideTodayGraph'),cache.pts,range);
+ }catch(e){if(rideModalId===id)$('rideTodayGraph').innerHTML='<div class="error">'+esc(e.message||'取得エラー')+'</div>'}
 }
 function renderRideGraph(el,samplesIn,range){
  const now=tokyoMinutes();
