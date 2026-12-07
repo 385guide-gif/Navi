@@ -429,21 +429,55 @@ async function loadPark(){
  const [live,schedule,treeData,seaSchedule,seaLive,seaTree]=await Promise.all([json(TP+'/entity/'+landPark.id+'/live','待ち時間を取得できません'),json(TP+'/entity/'+landPark.id+'/schedule','営業時間を取得できません'),json(TP+'/entity/'+landPark.id+'/children','施設名を取得できません'),seaPark?json(TP+'/entity/'+seaPark.id+'/schedule','営業時間を取得できません'):Promise.resolve(null),seaPark?json(TP+'/entity/'+seaPark.id+'/live','待ち時間を取得できません').catch(()=>null):Promise.resolve(null),seaPark?json(TP+'/entity/'+seaPark.id+'/children','施設名を取得できません').catch(()=>null):Promise.resolve(null)]);
  parkEntities=treeData.children||treeData.entities||[];
  if(seaTree)seaEntities=seaTree.children||seaTree.entities||[];
+ lastLiveData=live;
  renderLive(live);
  renderHours(schedule.schedule||[]);
  if(seaSchedule)renderSeaHours(seaSchedule.schedule||[]);
- if(seaLive)renderSeaLive(seaLive);
+ if(seaLive){lastSeaLiveData=seaLive;renderSeaLive(seaLive)}
 }
 function labelStatus(s){return({OPERATING:'運営中',DOWN:'一時休止',CLOSED:'運営終了',REFURBISHMENT:'長期休止中'})[s]||'状況確認中'}
-function dpaPill(q){
+let dpaSellout={},lastLiveData=null,lastSeaLiveData=null;
+function dpaPill(q,id){
  const prt=q&&q.PAID_RETURN_TIME;if(!prt)return '';
  const st=prt.state||'';
  const cls=st==='AVAILABLE'?'on':st==='FINISHED'?'fin':'stop';
- const txt=st==='AVAILABLE'?'DPA販売中':st==='FINISHED'?'DPA完売':'DPA販売中止';
+ let txt=st==='AVAILABLE'?'DPA販売中':st==='FINISHED'?'DPA完売':'DPA販売中止';
+ if(st==='FINISHED'&&id&&dpaSellout[id]!=null)txt+=' '+fmtMin(dpaSellout[id]);
  return `<span class="dpa-pill ${cls}">${txt}</span>`;
 }
+function scanDpaSellouts(entities){
+ const out={};
+ (entities||[]).forEach(e=>{
+  const rows=(e.history||[]).slice().sort((a,b)=>a.time<b.time?-1:1);
+  let prev=null;
+  for(const r of rows){
+   const st=r.queue&&r.queue.PAID_RETURN_TIME&&r.queue.PAID_RETURN_TIME.state;
+   if(st==='FINISHED'&&prev&&prev!=='FINISHED'){
+    const d=new Date(r.time);let m=d.getUTCHours()*60+d.getUTCMinutes()+540;if(m>=1440)m-=1440;
+    out[e.id]=m;break;
+   }
+   if(st)prev=st;
+  }
+ });
+ return out;
+}
+async function loadDpaSellouts(){
+ const ds=dateTokyo();
+ const parks=[landPark,seaPark].filter(Boolean);
+ const results=await Promise.allSettled(parks.map(pk=>json(TP+'/entity/'+pk.id+'/history?date='+ds,'DPA履歴を取得できません')));
+ let changed=false;
+ results.forEach(r=>{
+  if(r.status!=='fulfilled')return;
+  const found=scanDpaSellouts(r.value.entities||[]);
+  Object.keys(found).forEach(id=>{if(dpaSellout[id]!==found[id]){dpaSellout[id]=found[id];changed=true}});
+ });
+ if(changed){
+  if(lastLiveData)renderLive(lastLiveData);
+  if(lastSeaLiveData)renderSeaLive(lastSeaLiveData);
+ }
+}
 function rideRow(x,nm,i){
- return `<div class="ride tap" data-ride-id="${esc(x.entityId||x.id||'')}" data-ride-name="${esc(nm)}"><div class="rank">${i+1}</div><div class="ridename">${esc(nm)}${dpaPill(x.queue)}<small>● ${labelStatus(x.status)}</small></div><div class="wait">${x.queue.STANDBY.waitTime}<i> 分</i></div></div>`;
+ return `<div class="ride tap" data-ride-id="${esc(x.entityId||x.id||'')}" data-ride-name="${esc(nm)}"><div class="rank">${i+1}</div><div class="ridename">${esc(nm)}${dpaPill(x.queue,x.entityId||x.id||' ')}<small>● ${labelStatus(x.status)}</small></div><div class="wait">${x.queue.STANDBY.waitTime}<i> 分</i></div></div>`;
 }
 function renderLive(data){
  const arr=data.liveData||[];
@@ -462,7 +496,7 @@ function renderLive(data){
   $('btmStatus').textContent=(btm.status==='CLOSED'&&tokyoMinutes()>=360&&tokyoMinutes()<parkRange.open)?'オープン前':labelStatus(btm.status);
   btmHero={id:btm.entityId||btm.id,status:btm.status};updateBtmEndTime();
   const bprt=btm.queue?.PAID_RETURN_TIME;
-  $('btmDpa').innerHTML=bprt?dpaPill(btm.queue)+(bprt.price?.formatted?`<span class="dpa-price">${esc(bprt.price.formatted)}</span>`:''):'';
+  $('btmDpa').innerHTML=bprt?dpaPill(btm.queue,btm.entityId||btm.id)+(bprt.price?.formatted?`<span class="dpa-price">${esc(bprt.price.formatted)}</span>`:''):'';
   $('btmStatus').className='btm-status'+(isOp?'':' down');
  }else{
   $('btmWait').innerHTML=`--<i>分</i>`;
@@ -776,9 +810,17 @@ function renderBtmGraph(){
  if(btmHistory.length){const lastH=Math.max(...btmHistory.map(x=>x.m));samples=btmHistory.concat(samples.filter(x=>x.m>lastH))}
  samples.sort((a,b)=>a.m-b.m);
  const {open,close}=parkRange;
- const x0=open-15,x1=close+15;
  const stops=[];{let cs=null;for(const p of samples){if(p.w==null){if(!cs)cs={start:p.m,end:null}}else if(cs){cs.end=p.m;stops.push(cs);cs=null}}if(cs)stops.push(cs)}
- samples=samples.filter(x=>x.m>=open&&x.m<=close);
+ const extraT=samples.filter(x=>x.w!=null&&x.m>close);
+ const hasPEP=extraT.length>=2;
+ const dispClose=hasPEP?extraT[extraT.length-1].m:close;
+ const x0=open-15,x1=dispClose+15;
+ samples=samples.filter(x=>x.m>=open&&x.m<=dispClose);
+ let ncT=null,lastNormalT=null;
+ if(hasPEP){
+  const nv=samples.filter(x=>x.w!=null&&x.m<=close);lastNormalT=nv[nv.length-1]||null;
+  if(lastNormalT){const nx=samples.find(x=>x.w==null&&x.m>lastNormalT.m&&x.m<=close+30);if(nx)ncT=nx.m}
+ }
  const W=640,H=190,pl=36,pr=10,pt=12,pb=24,iw=W-pl-pr,ih=H-pt-pb;
  const waits=samples.filter(x=>x.w!=null).map(x=>x.w);
  const ydayWaits=btmYday?btmYday.pts.filter(x=>x.w!=null&&x.m>=open&&x.m<=close).map(x=>x.w):[];
@@ -815,6 +857,7 @@ function renderBtmGraph(){
   });
   if(runs.length){const lr=runs[runs.length-1];ydayTip=lr[lr.length-1]}
  }
+ if(hasPEP){const px=X(extraT[0].m);g+=`<text x="${(px+3).toFixed(1)}" y="${pt+10}" fill="#7fe0b2" font-size="8.5" font-weight="bold">PEP</text>`}
  const now=tokyoMinutes();
  if(now>=open&&now<=close){const x=X(now);g+=`<line x1="${x}" y1="${pt}" x2="${x}" y2="${pt+ih}" stroke="#8ecbff" stroke-width="1" stroke-dasharray="3 3"/><text x="${x}" y="${pt-2}" fill="#8ecbff" font-size="9" text-anchor="middle">現在</text>`}
  let seg=[];
@@ -850,17 +893,27 @@ function renderBtmGraph(){
   g+=tri(cx,topY,'#ff5a4a');
   g+=`<text x="${(cx-3).toFixed(1)}" y="${(topY+13).toFixed(1)}" fill="#ff8a7a" font-size="8.5" text-anchor="end">ラインカット ${fmtMin(btmCut)}</text>`;
  }
+ if(hasPEP&&btmCut==null&&ncT!=null&&lastNormalT){
+  if(ncT>lastNormalT.m){g+=`<rect x="${X(lastNormalT.m).toFixed(1)}" y="${Y(lastNormalT.w).toFixed(1)}" width="${(X(ncT)-X(lastNormalT.m)).toFixed(1)}" height="${(Y(0)-Y(lastNormalT.w)).toFixed(1)}" fill="rgba(255,215,139,.13)"/><line x1="${X(lastNormalT.m).toFixed(1)}" y1="${Y(lastNormalT.w).toFixed(1)}" x2="${X(ncT).toFixed(1)}" y2="${Y(lastNormalT.w).toFixed(1)}" stroke="#ffd78b" stroke-width="2" stroke-linecap="square"/>`}
+  const cx=X(Math.max(ncT,lastNormalT.m)),topY=Y(lastNormalT.w)-1;
+  g+=tri(cx,topY,'#ff5a4a');
+  g+=`<text x="${(cx-3).toFixed(1)}" y="${(topY+13).toFixed(1)}" fill="#ff8a7a" font-size="8.5" text-anchor="end">ラインカット ${fmtMin(ncT)}</text>`;
+ }
  btmChart={samples,open:x0,close:x1,W,H,pl,pr,pt,ih,iw,yMax};
  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="ビッグサンダー・マウンテン待ち時間グラフ">${g}<g id="btmGuideG" style="display:none"><line id="btmGuideLine" y1="${pt}" y2="${pt+ih}" stroke="#ffffff" stroke-width="1" opacity="0.75"/><circle id="btmGuideDot" r="5" fill="#ffffff" stroke="#ffd78b" stroke-width="2"/></g></svg><div id="btmReadout" style="font-size:12.5px;color:#ffe0a5;font-weight:700;min-height:17px;margin-top:6px"></div>`+(valid.length?`<div style="font-size:11px;color:#e4e8eb;margin-top:6px">現在 ${valid[valid.length-1].w}分 ／ 最高 ${Math.max(...waits)}分 ／ 平均 ${Math.round(waits.reduce((a,b)=>a+b,0)/waits.length)}分（記録 ${samples.length}件）</div>`:'<div class="empty">本日の履歴を読み込んでいます…</div>');
  const stopTxt=[];
  stops.filter(st=>st.start>open).forEach(st=>{
+  if(hasPEP){
+   if(st.start<close&&(st.end==null||st.end>close)){if(ncT!=null)stopTxt.push(`ラインカット ${fmtMin(ncT)}`);return}
+   if(st.start>close){stopTxt.push(st.end!=null?`一時運営中止 ${fmtMin(st.start)}〜${fmtMin(st.end)}`:`運営終了 ${fmtMin(st.start)}`);return}
+  }
   if(st.end==null&&btmCut!=null&&st.start===btmCut)stopTxt.push(`ラインカット ${fmtMin(st.start)}`);
   else if(st.end!=null)stopTxt.push(`一時運営中止 ${fmtMin(st.start)}〜${fmtMin(st.end)}`);
   else if(st.start>=close-15)stopTxt.push(`ラインカット ${fmtMin(Math.min(st.start,close))}`);
   else if(now>close)stopTxt.push(`運営終了 ${fmtMin(st.start)}`);
   else stopTxt.push(`一時運営中止 ${fmtMin(st.start)}〜継続中`);
  });
- if(!stopTxt.length&&now>close&&samples.some(x=>x.w!=null))stopTxt.push(`ラインカット ${fmtMin(close)}`);
+ if(!stopTxt.length&&!hasPEP&&now>close&&samples.some(x=>x.w!=null))stopTxt.push(`ラインカット ${fmtMin(close)}`);
  if(stopTxt.length)el.innerHTML+=`<div style="font-size:11px;color:#ffb37f;margin-top:4px">${stopTxt.join(' ／ ')}</div>`;
  const legendNames=Object.keys(colorOf);
  const lineItems=[`<span style="margin-right:10px;white-space:nowrap"><span style="display:inline-block;width:14px;height:3px;background:#ffd78b;margin-right:4px;vertical-align:middle"></span>今日</span>`];
@@ -868,7 +921,7 @@ function renderBtmGraph(){
  if(btmCut!=null||(btmYday&&btmYday.cut!=null))lineItems.push(`<span style="margin-right:10px;white-space:nowrap"><span style="color:#ff5a4a;margin-right:2px">▽</span>ラインカット</span>`);
  const allItems=lineItems.concat(legendNames.map(n=>`<span style="margin-right:10px;white-space:nowrap"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${colorOf[n]};margin-right:4px"></span>${esc(shortName(n))} ${paradeBands.filter(b=>b.name===n).map(b=>fmtMin(b.start)).join('・')}</span>`));
  el.innerHTML+=`<div style="font-size:10.5px;color:#d7e0e7;margin-top:5px;line-height:1.7">${allItems.join('')}</div>`;
- btmTodayStamp='本日 '+fmtMin(open)+'〜'+fmtMin(close);updateBtmStamp();
+ btmTodayStamp='本日 '+fmtMin(open)+'〜'+fmtMin(close)+(hasPEP?' ／ PEP '+fmtMin(extraT[0].m)+'〜'+fmtMin(stops.length?stops[stops.length-1].start:dispClose):'');updateBtmStamp();
  const svgEl=el.querySelector('svg');
  if(svgEl&&btmChart){
   const showAt=clientX=>{
@@ -923,10 +976,20 @@ function renderPastPage(ds){
  const e=btmDayCache[ds];if(!e)return;
  btmPastRendered[ds]=true;
  if(e.error){el.innerHTML='<div class="empty">この日の履歴を取得できませんでした</div>';updateBtmStamp();return}
- const open=e.open,close=e.close,x0=open-15,x1=close+15;
+ const open=e.open,close=e.close;
  const all=e.pts.slice().sort((a,b)=>a.m-b.m);
  const stops=[];{let cs=null;for(const p of all){if(p.w==null){if(!cs)cs={start:p.m,end:null}}else if(cs){cs.end=p.m;stops.push(cs);cs=null}}if(cs)stops.push(cs)}
- const samples=all.filter(x=>x.m>=open&&x.m<=close);
+ const extra=all.filter(x=>x.w!=null&&x.m>close);
+ const hasPEP=extra.length>=2;
+ const dispClose=hasPEP?extra[extra.length-1].m:close;
+ const x0=open-15,x1=dispClose+15;
+ const samples=all.filter(x=>x.m>=open&&x.m<=dispClose);
+ let nc=null,lastNormal=null;
+ if(hasPEP){
+  const nv=all.filter(x=>x.w!=null&&x.m<=close);lastNormal=nv[nv.length-1]||null;
+  if(lastNormal){const nx=all.find(x=>x.w==null&&x.m>lastNormal.m&&x.m<=close+30);if(nx)nc=nx.m}
+  e.pep={start:extra[0].m,end:stops.length?stops[stops.length-1].start:dispClose};
+ }
  const valid=samples.filter(x=>x.w!=null);
  if(!valid.length){el.innerHTML='<div class="empty">この日の待ち時間の記録はありません</div>';updateBtmStamp();return}
  const W=640,H=190,pl=36,pr=10,pt=12,pb=24,iw=W-pl-pr,ih=H-pt-pb;
@@ -946,6 +1009,7 @@ function renderPastPage(ds){
  });
  for(let w=0;w<=yMax;w+=30){const y=Y(w);g+=`<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="rgba(255,255,255,.14)" stroke-width="1"/><text x="${pl-5}" y="${y+3}" fill="#c9d3db" font-size="9" text-anchor="end">${w}</text>`}
  for(let m=Math.ceil(x0/60)*60;m<=x1;m+=60){const x=X(m);g+=`<line x1="${x}" y1="${pt}" x2="${x}" y2="${pt+ih}" stroke="rgba(255,255,255,.06)" stroke-width="1"/><text x="${x}" y="${H-8}" fill="#c9d3db" font-size="9" text-anchor="middle">${fmtMin(m)}</text>`}
+ if(hasPEP){const px=X(extra[0].m);g+=`<text x="${(px+3).toFixed(1)}" y="${pt+10}" fill="#7fe0b2" font-size="8.5" font-weight="bold">PEP</text>`}
  let seg=[];
  const flush=()=>{
   if(seg.length){
@@ -967,15 +1031,25 @@ function renderPastPage(ds){
   g+=tri(cx,topY,'#ff5a4a');
   g+=`<text x="${(cx-3).toFixed(1)}" y="${(topY+13).toFixed(1)}" fill="#ff8a7a" font-size="8.5" text-anchor="end">ラインカット ${fmtMin(e.cut)}</text>`;
  }
+ if(hasPEP&&nc!=null&&lastNormal){
+  if(nc>lastNormal.m){g+=`<rect x="${X(lastNormal.m).toFixed(1)}" y="${Y(lastNormal.w).toFixed(1)}" width="${(X(nc)-X(lastNormal.m)).toFixed(1)}" height="${(Y(0)-Y(lastNormal.w)).toFixed(1)}" fill="rgba(255,215,139,.13)"/><line x1="${X(lastNormal.m).toFixed(1)}" y1="${Y(lastNormal.w).toFixed(1)}" x2="${X(nc).toFixed(1)}" y2="${Y(lastNormal.w).toFixed(1)}" stroke="#ffd78b" stroke-width="2" stroke-linecap="square"/>`}
+  const cx=X(Math.max(nc,lastNormal.m)),topY=Y(lastNormal.w)-1;
+  g+=tri(cx,topY,'#ff5a4a');
+  g+=`<text x="${(cx-3).toFixed(1)}" y="${(topY+13).toFixed(1)}" fill="#ff8a7a" font-size="8.5" text-anchor="end">ラインカット ${fmtMin(nc)}</text>`;
+ }
  let html=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="ビッグサンダー・マウンテン待ち時間グラフ">${g}</svg><div style="font-size:11px;color:#e4e8eb;margin-top:6px">最高 ${Math.max(...waits)}分 ／ 平均 ${Math.round(waits.reduce((a,b)=>a+b,0)/waits.length)}分（記録 ${samples.length}件）</div>`;
  const stopTxt=[];
  stops.filter(st=>st.start>open).forEach(st=>{
+  if(hasPEP){
+   if(st.start<close&&(st.end==null||st.end>close)){if(nc!=null)stopTxt.push(`ラインカット ${fmtMin(nc)}`);return}
+   if(st.start>close){stopTxt.push(st.end!=null?`一時運営中止 ${fmtMin(st.start)}〜${fmtMin(st.end)}`:`運営終了 ${fmtMin(st.start)}`);return}
+  }
   if(st.end==null&&e.cut!=null&&st.start===e.cut)stopTxt.push(`ラインカット ${fmtMin(st.start)}`);
   else if(st.end!=null)stopTxt.push(`一時運営中止 ${fmtMin(st.start)}〜${fmtMin(st.end)}`);
   else if(st.start>=close-15)stopTxt.push(`ラインカット ${fmtMin(Math.min(st.start,close))}`);
   else stopTxt.push(`運営終了 ${fmtMin(st.start)}`);
  });
- if(!stopTxt.length)stopTxt.push(`ラインカット ${fmtMin(close)}`);
+ if(!stopTxt.length&&!hasPEP)stopTxt.push(`ラインカット ${fmtMin(close)}`);
  html+=`<div style="font-size:11px;color:#ffb37f;margin-top:4px">${stopTxt.join(' ／ ')}</div>`;
  const legendNames=Object.keys(colorOf);
  const items=[];
@@ -990,7 +1064,7 @@ function updateBtmStamp(){
  if(btmCurIdx>=PAST_DAYS){el.textContent=btmTodayStamp||'本日';return}
  const ds=pastDateStr(PAST_DAYS-btmCurIdx);
  const e=btmDayCache[ds];
- el.textContent=dayLabel(ds)+(e&&!e.error&&e.open!=null?' '+fmtMin(e.open)+'〜'+fmtMin(e.close):'');
+ el.textContent=dayLabel(ds)+(e&&!e.error&&e.open!=null?' '+fmtMin(e.open)+'〜'+fmtMin(e.close)+(e.pep?' ／ PEP '+fmtMin(e.pep.start)+'〜'+fmtMin(e.pep.end):''):'');
 }
 function initBtmPager(){
  const sw=$('btmSwipe');if(!sw||sw.dataset.init)return;sw.dataset.init='1';
@@ -1385,7 +1459,7 @@ function updateBackground(){
 }
 async function refresh(){
  const b=$('refreshBtn');b.disabled=true;b.textContent='更新中…';
- const jobs=[['jma',loadJma],['hourly',loadHourly],['amedas',loadAmedas],['park',loadPark],['shows',loadShows],['closures',loadClosurePeriods],['warnings',loadWarnings],['anniv',loadAnniversaries]];
+ const jobs=[['jma',loadJma],['hourly',loadHourly],['amedas',loadAmedas],['park',loadPark],['shows',loadShows],['closures',loadClosurePeriods],['warnings',loadWarnings],['anniv',loadAnniversaries],['dpa',loadDpaSellouts]];
  const out=await Promise.allSettled(jobs.map(x=>x[1]()));
  out.forEach((r,i)=>{if(r.status==='rejected'){const id=jobs[i][0];const map={jma:'jmaSummary',hourly:'hourly',amedas:'amedasTime',park:'topRides',shows:'showList'};if(id==='amedas'){$('amedasTime').textContent='取得エラー'}else{$(map[id]).innerHTML=`<div class="error">${esc(r.reason?.message||'取得エラー')}</div>`}}});
  renderHdrDate();
