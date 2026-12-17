@@ -173,6 +173,7 @@ button.refresh{border:0;border-radius:10px;background:#f1cc89;color:#282016;font
    <div class="amedas-item"><span>気温</span><strong id="currentTemp">--<em> ℃</em></strong></div>
    <div class="amedas-item"><span>風速</span><strong id="currentWind">--<em> m/s</em></strong></div>
    <div class="amedas-item"><span>風向</span><strong id="currentDirection" style="font-size:13px;color:#fff">--</strong></div>
+   <div class="amedas-item"><span>降水量(10分)</span><strong id="currentPrecip">--<em> mm</em></strong></div>
    <span class="obs-time" id="amedasTime">--</span>
   </div>
   <div class="warn-row" id="warnRow"></div>
@@ -394,6 +395,7 @@ async function loadAmedas(){
  const wdCode=val(d.windDirection),wsVal=val(d.wind);
  if(wdCode!=null&&Number(wdCode)!==0){const toward=(Number(wdCode)*22.5+180)%360;const wv=Number(wsVal);const wc=!Number.isFinite(wv)||wv<1?'#dce1dc':wv<5?'#29aaff':wv<8?'#1e5aff':wv<12?'#ffdc00':wv<18?'#ff8c00':'#ff281e';$('currentDirection').innerHTML=windDir(wdCode).replace('風','')+` <svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-1px;transform:rotate(${toward}deg)"><path d="M12 1 L20 22 L12 16 L4 22 Z" fill="${wc}"/></svg>`}
  else $('currentDirection').textContent=wdCode!=null?'静穏':'--';
+ const pv=val(d.precipitation10m);$('currentPrecip').innerHTML=`${pv!=null&&Number.isFinite(Number(pv))?Number(pv).toFixed(1):'--'}<em> mm</em>`;
  const dtm=d.dataTime?.[0]||'';$('amedasTime').textContent=dtm?dtm.split(' ').pop():'--';
   const ws=val(d.wind),wd=val(d.windDirection);
   if(ws!=null&&wd!=null&&Number.isFinite(Number(ws))){amedasObs={speed:Number(ws),deg:Number(wd),pr1h:Number.isFinite(Number(val(d.precipitation1h)))?Number(val(d.precipitation1h)):0,p10m:Number.isFinite(Number(val(d.precipitation10m)))?Number(val(d.precipitation10m)):0};renderFireworks()}
