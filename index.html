@@ -391,7 +391,9 @@ async function loadAmedas(){
  $('currentTemp').innerHTML=`${val(d.temp)??'--'}<em> ℃</em>`;
  const tv=Number(val(d.temp));if(Number.isFinite(tv)){$('costumeIcon').src=tv>=30?'icon_short.png?v=2':tv>=21?'icon_shirt.png?v=2':tv>=16?'icon_vest.png?v=2':tv>=11?'icon_jacket.png?v=2':tv>5?'icon_coat.png?v=2':'icon_coat.gif?v=1'}
  $('currentWind').innerHTML=`${val(d.wind)??'--'}<em> m/s</em>`;
- $('currentDirection').textContent=d.windDirection?windDir(val(d.windDirection)): '--';
+ const wdCode=val(d.windDirection),wsVal=val(d.wind);
+ if(wdCode!=null&&Number(wdCode)!==0){const toward=(Number(wdCode)*22.5+180)%360;const wv=Number(wsVal);const wc=!Number.isFinite(wv)||wv<1?'#dce1dc':wv<5?'#29aaff':wv<8?'#1e5aff':wv<12?'#ffdc00':wv<18?'#ff8c00':'#ff281e';$('currentDirection').innerHTML=windDir(wdCode).replace('風','')+` <svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-1px;transform:rotate(${toward}deg)"><path d="M12 1 L20 22 L12 16 L4 22 Z" fill="${wc}"/></svg>`}
+ else $('currentDirection').textContent=wdCode!=null?'静穏':'--';
  const dtm=d.dataTime?.[0]||'';$('amedasTime').textContent=dtm?dtm.split(' ').pop():'--';
   const ws=val(d.wind),wd=val(d.windDirection);
   if(ws!=null&&wd!=null&&Number.isFinite(Number(ws))){amedasObs={speed:Number(ws),deg:Number(wd),pr1h:Number.isFinite(Number(val(d.precipitation1h)))?Number(val(d.precipitation1h)):0,p10m:Number.isFinite(Number(val(d.precipitation10m)))?Number(val(d.precipitation10m)):0};renderFireworks()}
