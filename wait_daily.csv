@@ -1,0 +1,367 @@
+﻿date,weekday,park,attraction_id,name_en,max,mean,p50,p90,min,down_minutes,operating_minutes
+2026-12-12,土,TDL,0de1b543-46fd-4c3f-81c8-31d0cab9ef63,“it's a small world”,25,16,15,20,5,0,717
+2026-12-12,土,TDL,cfaa7d1c-111e-49b9-b21b-134eac4000e8,Alice's Tea Party,20,10,10,15,5,0,717
+2026-12-12,土,TDL,037a13bf-b06e-4902-aa12-02d758d1718d,Beaver Brothers Explorer Canoes,55,27,25,50,5,24,336
+2026-12-12,土,TDL,e3577b4a-f1d9-4ec5-aacf-b99977ea88c9,Big Thunder Mountain,120,86,80,120,30,0,717
+2026-12-12,土,TDL,1fb05b7d-953a-4fa7-b7ed-db2eb62b85bf,Castle Carrousel,30,14,15,25,5,0,717
+2026-12-12,土,TDL,a0a63e1c-3fc6-4433-b9b1-f5e798ab1f00,Chip 'n Dale's Treehouse,5,5,5,5,5,0,717
+2026-12-12,土,TDL,83f11a48-0d22-4429-8e59-43fd611d6795,Country Bear Theater,15,14,15,15,5,0,600
+2026-12-12,土,TDL,2d215a6d-77a2-4c44-a2e3-c293c1289876,Donald's Boat,5,5,5,5,5,0,717
+2026-12-12,土,TDL,78510449-ec64-47d3-a140-7b473dbaddf2,Dumbo The Flying Elephant,50,36,40,40,5,0,717
+2026-12-12,土,TDL,e76670f0-9f5f-4918-8491-9bf51e73a596,Enchanted Tale of Beauty and the Beast,200,147,140,200,80,0,717
+2026-12-12,土,TDL,52c5e406-67e2-4d37-aee8-987644d87b63,Gadget's Go Coaster,30,21,20,30,5,0,717
+2026-12-12,土,TDL,74f17654-ceb1-4f12-9c19-ce6ed0587f33,Goofy's Paint 'n' Play House,15,9,10,15,5,0,600
+2026-12-12,土,TDL,8fce6b54-e3e4-40bb-a574-93c8327c3fab,Haunted Mansion “Holiday Nightmare”,120,72,80,90,15,0,717
+2026-12-12,土,TDL,e0887415-3da2-458c-8b88-0691e6b8ab63,Jungle Cruise: Wildlife Expeditions,40,26,30,40,5,0,717
+2026-12-12,土,TDL,02a96ff7-da13-48b5-b1a8-f29d9f6109fc,Mark Twain Riverboat,20,7,5,10,5,0,564
+2026-12-12,土,TDL,392ca2e8-afe0-4103-b296-c45bd373d036,Mickey's PhilharMagic,25,13,10,25,5,9,708
+2026-12-12,土,TDL,534ca90a-2626-4a45-9b7b-1964ed15678e,Minnie's House,60,36,40,60,5,0,717
+2026-12-12,土,TDL,4ed6a812-df04-4aa8-acb9-c6b164dbb706,"Monsters, Inc. Ride & Go Seek!",120,75,70,100,40,0,717
+2026-12-12,土,TDL,cf1e721e-ba51-4e48-a2bc-b07883091e88,Omnibus,5,5,5,5,5,171,189
+2026-12-12,土,TDL,e541ad8f-1457-469a-8f35-457555f475ad,Peter Pan's Flight,50,35,40,40,5,0,717
+2026-12-12,土,TDL,6922377e-0ff4-481f-9da3-35051938732a,Pinocchio's Daring Journey,25,12,10,20,5,39,678
+2026-12-12,土,TDL,52eb0fc9-5853-49c8-8c72-1e5e83aae1c1,Pirates of the Caribbean,30,21,25,25,5,0,717
+2026-12-12,土,TDL,a88464b5-2cf5-4ef1-b38f-96e07b233bf2,Pooh's Hunny Hunt,100,68,70,90,20,0,717
+2026-12-12,土,TDL,73384e33-a86a-4601-996f-61dbffba6ec2,Roger Rabbit's Car Toon Spin,45,27,30,35,5,48,669
+2026-12-12,土,TDL,a853aadd-2337-435a-b0a3-2c03db96e5e1,Snow White's Adventures,25,19,20,25,5,0,717
+2026-12-12,土,TDL,dfe25d8e-e234-4020-a261-30c6825d0680,Splash Mountain,120,82,80,120,15,12,705
+2026-12-12,土,TDL,512fd34c-2f0a-4e0a-bcc1-ef4d15c5f803,Star Tours: The Adventures Continue,25,14,15,20,5,0,717
+2026-12-12,土,TDL,05c7400b-866d-4d47-9cb1-8722fe6b22da,Stitch Encounter,10,10,10,10,10,0,540
+2026-12-12,土,TDL,4f0b3416-0b0a-419b-ba8c-6ee00b7d7144,The Enchanted Tiki Room: Stitch Presents “Aloha E Komo Mai!”,10,10,10,10,5,0,600
+2026-12-12,土,TDL,ca00a0e8-f069-4d0a-9d5e-10cb63010956,The Happy Ride with Baymax,160,112,120,140,70,0,717
+2026-12-12,土,TDL,077c390c-c214-40c4-83e9-93d8f8621141,Tom Sawyer Island Rafts,5,5,5,5,5,0,346
+2026-12-12,土,TDL,6ee0697f-57ba-4c7b-8216-7c55b21288d4,Western River Railroad,30,20,20,25,5,12,588
+2026-12-12,土,TDL,4876ec54-92ed-4b0c-8b1b-292bba89c61c,Westernland Shootin' Gallery,35,20,20,30,5,0,717
+2026-12-12,土,TDS,c15da0f5-9668-48ee-b93a-8b737b6acf5b,"20,000 Leagues Under the Sea",40,24,30,30,5,0,717
+2026-12-12,土,TDS,9fb0c97c-ebf7-4c25-8ea7-a3f4fe2aa9ec,Anna and Elsa's Frozen Journey,240,173,180,240,70,15,702
+2026-12-12,土,TDS,f37d7fe8-169f-459d-86f3-4843655358bd,Blowfish Balloon Race,40,25,30,40,5,3,714
+2026-12-12,土,TDS,76aed95a-dce8-4d03-8c2a-8ad69b3d0d4a,Caravan Carousel,5,5,5,5,5,0,657
+2026-12-12,土,TDS,2daf12ac-21fd-4bfd-bbf6-0c98bed03e8f,DisneySea Electric Railway (American Waterfront),40,21,20,30,5,120,597
+2026-12-12,土,TDS,c8744918-42c0-427d-8947-c3dbd1abf8d5,DisneySea Electric Railway (Port Discovery),40,22,25,30,5,120,597
+2026-12-12,土,TDS,8dbc5d52-ef41-406d-aaad-eb2e6bb3eaea,DisneySea Transit Steamer Line (American Waterfront),25,15,15,25,5,187,162
+2026-12-12,土,TDS,de24aae5-66b9-469f-91f6-ef6c3f3b665c,DisneySea Transit Steamer Line (Lost River Delta),30,14,5,30,5,489,228
+2026-12-12,土,TDS,7afc3143-befb-4a61-9c86-8d6869eb2ce3,DisneySea Transit Steamer Line (Mediterranean Harbor),30,15,20,25,5,519,186
+2026-12-12,土,TDS,c0224e78-abf6-4f89-b0d4-38647a98dd4d,Fairy Tinker Bell's Busy Buggies,60,45,50,60,15,21,696
+2026-12-12,土,TDS,2d56558a-d4d2-4f79-898c-178c2c20cf67,Flounder's Flying Fish Coaster,40,29,30,40,5,33,684
+2026-12-12,土,TDS,f66e072d-8bab-48e5-b8cf-6d1947bd291b,Indiana Jones Adventure®: Temple of the Crystal Skull,200,184,180,200,120,0,717
+2026-12-12,土,TDS,abbf5b3e-94e5-420a-8257-34594cd9d590,Jasmine's Flying Carpets,40,27,30,40,5,18,699
+2026-12-12,土,TDS,c8526be3-e82c-4692-ae44-e8f2d1142c8a,Journey to the Center of the Earth,200,161,160,200,20,90,627
+2026-12-12,土,TDS,c6c0d34d-531a-40d9-b711-3497fd53c28b,Jumpin' Jellyfish,25,15,15,25,5,0,717
+2026-12-12,土,TDS,179e4e82-26ed-4b04-bf21-f03808b61df4,Nemo & Friends SeaRider,30,19,20,30,15,0,717
+2026-12-12,土,TDS,e8c15bc6-aaab-44ef-8285-1d92ebd2c47d,Peter Pan's Never Land Adventure,160,85,90,120,15,54,663
+2026-12-12,土,TDS,dd942cd2-b364-4262-af12-ca1a5012528b,Raging Spirits,140,97,100,140,20,0,717
+2026-12-12,土,TDS,10b5b89e-02a6-4456-9ddd-69e06c2bded4,Rapunzel's Lantern Festival,120,72,80,100,10,0,717
+2026-12-12,土,TDS,58815e8e-7c01-4a42-8a00-1bd1c82a0252,Scuttle's Scooters,40,22,25,30,5,3,714
+2026-12-12,土,TDS,63ef07eb-9bfb-4782-885e-cfd08ced82f0,Sindbad's Storybook Voyage,30,14,15,20,5,0,717
+2026-12-12,土,TDS,3407ebac-c575-4c31-b794-1d271014d303,Soaring: Fantastic Flight,220,185,180,220,100,0,717
+2026-12-12,土,TDS,44df35ec-28cb-4465-9ae1-95a4d6445a82,The Leonardo Challenge,15,9,5,15,5,3,357
+2026-12-12,土,TDS,7594d3f2-b3d1-47a0-b64f-8bc01d373830,The Whirlpool,30,17,20,25,5,0,717
+2026-12-12,土,TDS,4ca7254c-7abc-4e52-82e0-9c562c096494,Tower of Terror,220,147,160,180,40,0,717
+2026-12-12,土,TDS,abb5d6ec-469e-4ab0-8685-5f04e9749653,Toy Story Mania!,180,145,160,180,70,0,717
+2026-12-12,土,TDS,71943126-e4ac-49c5-ac61-ac1687ad33af,Turtle Talk,40,25,25,30,5,0,717
+2026-12-12,土,TDS,2ca8f848-b8e2-4ba5-aa6e-e0fb37e85d0b,Venetian Gondolas,60,36,40,60,5,561,156
+2026-12-13,日,TDL,0de1b543-46fd-4c3f-81c8-31d0cab9ef63,“it's a small world”,30,15,15,20,5,0,716
+2026-12-13,日,TDL,cfaa7d1c-111e-49b9-b21b-134eac4000e8,Alice's Tea Party,15,10,10,15,5,0,716
+2026-12-13,日,TDL,037a13bf-b06e-4902-aa12-02d758d1718d,Beaver Brothers Explorer Canoes,35,20,20,35,5,6,354
+2026-12-13,日,TDL,e3577b4a-f1d9-4ec5-aacf-b99977ea88c9,Big Thunder Mountain,120,70,70,90,15,3,716
+2026-12-13,日,TDL,1fb05b7d-953a-4fa7-b7ed-db2eb62b85bf,Castle Carrousel,25,15,15,20,5,0,716
+2026-12-13,日,TDL,a0a63e1c-3fc6-4433-b9b1-f5e798ab1f00,Chip 'n Dale's Treehouse,5,5,5,5,5,0,716
+2026-12-13,日,TDL,83f11a48-0d22-4429-8e59-43fd611d6795,Country Bear Theater,25,17,15,25,5,0,600
+2026-12-13,日,TDL,2d215a6d-77a2-4c44-a2e3-c293c1289876,Donald's Boat,5,5,5,5,5,0,716
+2026-12-13,日,TDL,78510449-ec64-47d3-a140-7b473dbaddf2,Dumbo The Flying Elephant,40,29,30,40,5,0,716
+2026-12-13,日,TDL,e76670f0-9f5f-4918-8491-9bf51e73a596,Enchanted Tale of Beauty and the Beast,180,124,120,160,50,0,719
+2026-12-13,日,TDL,52c5e406-67e2-4d37-aee8-987644d87b63,Gadget's Go Coaster,30,14,10,30,5,0,716
+2026-12-13,日,TDL,74f17654-ceb1-4f12-9c19-ce6ed0587f33,Goofy's Paint 'n' Play House,20,8,5,15,5,0,600
+2026-12-13,日,TDL,8fce6b54-e3e4-40bb-a574-93c8327c3fab,Haunted Mansion “Holiday Nightmare”,100,68,70,90,40,22,694
+2026-12-13,日,TDL,e0887415-3da2-458c-8b88-0691e6b8ab63,Jungle Cruise: Wildlife Expeditions,30,22,25,30,5,0,716
+2026-12-13,日,TDL,02a96ff7-da13-48b5-b1a8-f29d9f6109fc,Mark Twain Riverboat,10,9,10,10,5,0,564
+2026-12-13,日,TDL,392ca2e8-afe0-4103-b296-c45bd373d036,Mickey's PhilharMagic,30,14,10,30,5,7,709
+2026-12-13,日,TDL,534ca90a-2626-4a45-9b7b-1964ed15678e,Minnie's House,80,44,50,70,5,0,716
+2026-12-13,日,TDL,4ed6a812-df04-4aa8-acb9-c6b164dbb706,"Monsters, Inc. Ride & Go Seek!",120,75,70,120,25,10,706
+2026-12-13,日,TDL,cf1e721e-ba51-4e48-a2bc-b07883091e88,Omnibus,5,5,5,5,5,168,192
+2026-12-13,日,TDL,e541ad8f-1457-469a-8f35-457555f475ad,Peter Pan's Flight,55,34,30,50,10,0,716
+2026-12-13,日,TDL,6922377e-0ff4-481f-9da3-35051938732a,Pinocchio's Daring Journey,25,11,10,20,5,0,716
+2026-12-13,日,TDL,52eb0fc9-5853-49c8-8c72-1e5e83aae1c1,Pirates of the Caribbean,30,18,20,25,5,0,716
+2026-12-13,日,TDL,a88464b5-2cf5-4ef1-b38f-96e07b233bf2,Pooh's Hunny Hunt,120,72,70,100,14,3,716
+2026-12-13,日,TDL,73384e33-a86a-4601-996f-61dbffba6ec2,Roger Rabbit's Car Toon Spin,40,26,30,35,5,0,716
+2026-12-13,日,TDL,a853aadd-2337-435a-b0a3-2c03db96e5e1,Snow White's Adventures,30,18,20,25,5,54,662
+2026-12-13,日,TDL,dfe25d8e-e234-4020-a261-30c6825d0680,Splash Mountain,90,63,70,80,10,15,704
+2026-12-13,日,TDL,512fd34c-2f0a-4e0a-bcc1-ef4d15c5f803,Star Tours: The Adventures Continue,30,18,20,25,5,4,712
+2026-12-13,日,TDL,05c7400b-866d-4d47-9cb1-8722fe6b22da,Stitch Encounter,20,11,10,15,10,0,540
+2026-12-13,日,TDL,4f0b3416-0b0a-419b-ba8c-6ee00b7d7144,The Enchanted Tiki Room: Stitch Presents “Aloha E Komo Mai!”,10,10,10,10,5,0,600
+2026-12-13,日,TDL,ca00a0e8-f069-4d0a-9d5e-10cb63010956,The Happy Ride with Baymax,140,101,100,120,60,0,719
+2026-12-13,日,TDL,077c390c-c214-40c4-83e9-93d8f8621141,Tom Sawyer Island Rafts,5,5,5,5,5,0,345
+2026-12-13,日,TDL,6ee0697f-57ba-4c7b-8216-7c55b21288d4,Western River Railroad,30,16,15,20,5,18,582
+2026-12-13,日,TDL,4876ec54-92ed-4b0c-8b1b-292bba89c61c,Westernland Shootin' Gallery,30,18,15,30,5,0,716
+2026-12-13,日,TDS,c15da0f5-9668-48ee-b93a-8b737b6acf5b,"20,000 Leagues Under the Sea",40,23,30,30,5,0,716
+2026-12-13,日,TDS,9fb0c97c-ebf7-4c25-8ea7-a3f4fe2aa9ec,Anna and Elsa's Frozen Journey,220,170,180,220,70,192,527
+2026-12-13,日,TDS,f37d7fe8-169f-459d-86f3-4843655358bd,Blowfish Balloon Race,50,29,30,40,5,0,716
+2026-12-13,日,TDS,76aed95a-dce8-4d03-8c2a-8ad69b3d0d4a,Caravan Carousel,10,6,5,10,5,0,658
+2026-12-13,日,TDS,2daf12ac-21fd-4bfd-bbf6-0c98bed03e8f,DisneySea Electric Railway (American Waterfront),30,16,15,25,5,0,716
+2026-12-13,日,TDS,c8744918-42c0-427d-8947-c3dbd1abf8d5,DisneySea Electric Railway (Port Discovery),30,15,15,25,5,0,716
+2026-12-13,日,TDS,8dbc5d52-ef41-406d-aaad-eb2e6bb3eaea,DisneySea Transit Steamer Line (American Waterfront),15,6,5,5,5,189,159
+2026-12-13,日,TDS,de24aae5-66b9-469f-91f6-ef6c3f3b665c,DisneySea Transit Steamer Line (Lost River Delta),30,11,5,20,5,511,205
+2026-12-13,日,TDS,7afc3143-befb-4a61-9c86-8d6869eb2ce3,DisneySea Transit Steamer Line (Mediterranean Harbor),25,15,15,20,5,528,175
+2026-12-13,日,TDS,c0224e78-abf6-4f89-b0d4-38647a98dd4d,Fairy Tinker Bell's Busy Buggies,50,37,40,50,5,13,706
+2026-12-13,日,TDS,2d56558a-d4d2-4f79-898c-178c2c20cf67,Flounder's Flying Fish Coaster,40,21,20,40,5,0,716
+2026-12-13,日,TDS,f66e072d-8bab-48e5-b8cf-6d1947bd291b,Indiana Jones Adventure®: Temple of the Crystal Skull,200,178,180,200,100,0,716
+2026-12-13,日,TDS,abbf5b3e-94e5-420a-8257-34594cd9d590,Jasmine's Flying Carpets,40,17,15,30,5,0,716
+2026-12-13,日,TDS,c8526be3-e82c-4692-ae44-e8f2d1142c8a,Journey to the Center of the Earth,200,158,160,180,70,0,716
+2026-12-13,日,TDS,c6c0d34d-531a-40d9-b711-3497fd53c28b,Jumpin' Jellyfish,40,18,20,30,5,0,716
+2026-12-13,日,TDS,179e4e82-26ed-4b04-bf21-f03808b61df4,Nemo & Friends SeaRider,30,19,20,20,15,0,716
+2026-12-13,日,TDS,e8c15bc6-aaab-44ef-8285-1d92ebd2c47d,Peter Pan's Never Land Adventure,140,86,100,120,5,0,719
+2026-12-13,日,TDS,dd942cd2-b364-4262-af12-ca1a5012528b,Raging Spirits,160,94,100,140,5,13,706
+2026-12-13,日,TDS,10b5b89e-02a6-4456-9ddd-69e06c2bded4,Rapunzel's Lantern Festival,160,72,80,120,5,0,719
+2026-12-13,日,TDS,58815e8e-7c01-4a42-8a00-1bd1c82a0252,Scuttle's Scooters,30,16,15,25,5,0,716
+2026-12-13,日,TDS,63ef07eb-9bfb-4782-885e-cfd08ced82f0,Sindbad's Storybook Voyage,30,15,20,25,5,0,716
+2026-12-13,日,TDS,3407ebac-c575-4c31-b794-1d271014d303,Soaring: Fantastic Flight,220,173,180,200,120,0,719
+2026-12-13,日,TDS,44df35ec-28cb-4465-9ae1-95a4d6445a82,The Leonardo Challenge,15,8,5,15,5,0,360
+2026-12-13,日,TDS,7594d3f2-b3d1-47a0-b64f-8bc01d373830,The Whirlpool,40,21,20,40,5,0,716
+2026-12-13,日,TDS,4ca7254c-7abc-4e52-82e0-9c562c096494,Tower of Terror,240,153,160,200,50,0,716
+2026-12-13,日,TDS,abb5d6ec-469e-4ab0-8685-5f04e9749653,Toy Story Mania!,220,145,140,180,70,0,719
+2026-12-13,日,TDS,71943126-e4ac-49c5-ac61-ac1687ad33af,Turtle Talk,50,27,25,40,5,0,716
+2026-12-13,日,TDS,2ca8f848-b8e2-4ba5-aa6e-e0fb37e85d0b,Venetian Gondolas,40,20,20,30,5,507,209
+2026-12-14,月,TDL,0de1b543-46fd-4c3f-81c8-31d0cab9ef63,“it's a small world”,15,7,5,15,5,0,717
+2026-12-14,月,TDL,cfaa7d1c-111e-49b9-b21b-134eac4000e8,Alice's Tea Party,10,5,5,5,5,0,717
+2026-12-14,月,TDL,037a13bf-b06e-4902-aa12-02d758d1718d,Beaver Brothers Explorer Canoes,15,5,5,5,5,3,355
+2026-12-14,月,TDL,e3577b4a-f1d9-4ec5-aacf-b99977ea88c9,Big Thunder Mountain,70,29,30,40,5,0,717
+2026-12-14,月,TDL,1fb05b7d-953a-4fa7-b7ed-db2eb62b85bf,Castle Carrousel,15,7,5,15,5,0,717
+2026-12-14,月,TDL,a0a63e1c-3fc6-4433-b9b1-f5e798ab1f00,Chip 'n Dale's Treehouse,5,5,5,5,5,0,717
+2026-12-14,月,TDL,83f11a48-0d22-4429-8e59-43fd611d6795,Country Bear Theater,15,11,10,15,10,0,598
+2026-12-14,月,TDL,2d215a6d-77a2-4c44-a2e3-c293c1289876,Donald's Boat,5,5,5,5,5,0,717
+2026-12-14,月,TDL,78510449-ec64-47d3-a140-7b473dbaddf2,Dumbo The Flying Elephant,40,20,20,30,5,2,715
+2026-12-14,月,TDL,e76670f0-9f5f-4918-8491-9bf51e73a596,Enchanted Tale of Beauty and the Beast,160,92,100,120,40,0,717
+2026-12-14,月,TDL,52c5e406-67e2-4d37-aee8-987644d87b63,Gadget's Go Coaster,20,8,5,15,5,0,717
+2026-12-14,月,TDL,74f17654-ceb1-4f12-9c19-ce6ed0587f33,Goofy's Paint 'n' Play House,10,8,10,10,5,0,598
+2026-12-14,月,TDL,8fce6b54-e3e4-40bb-a574-93c8327c3fab,Haunted Mansion “Holiday Nightmare”,40,29,30,40,5,0,717
+2026-12-14,月,TDL,e0887415-3da2-458c-8b88-0691e6b8ab63,Jungle Cruise: Wildlife Expeditions,25,13,15,25,5,0,717
+2026-12-14,月,TDL,02a96ff7-da13-48b5-b1a8-f29d9f6109fc,Mark Twain Riverboat,10,10,10,10,5,0,565
+2026-12-14,月,TDL,392ca2e8-afe0-4103-b296-c45bd373d036,Mickey's PhilharMagic,5,5,5,5,5,5,712
+2026-12-14,月,TDL,534ca90a-2626-4a45-9b7b-1964ed15678e,Minnie's House,35,9,5,20,5,0,717
+2026-12-14,月,TDL,4ed6a812-df04-4aa8-acb9-c6b164dbb706,"Monsters, Inc. Ride & Go Seek!",60,40,40,50,20,2,715
+2026-12-14,月,TDL,cf1e721e-ba51-4e48-a2bc-b07883091e88,Omnibus,10,10,10,10,10,138,220
+2026-12-14,月,TDL,e541ad8f-1457-469a-8f35-457555f475ad,Peter Pan's Flight,40,28,25,40,5,2,715
+2026-12-14,月,TDL,6922377e-0ff4-481f-9da3-35051938732a,Pinocchio's Daring Journey,15,7,5,10,5,0,717
+2026-12-14,月,TDL,52eb0fc9-5853-49c8-8c72-1e5e83aae1c1,Pirates of the Caribbean,15,10,10,15,5,0,717
+2026-12-14,月,TDL,a88464b5-2cf5-4ef1-b38f-96e07b233bf2,Pooh's Hunny Hunt,70,38,40,50,8,0,717
+2026-12-14,月,TDL,73384e33-a86a-4601-996f-61dbffba6ec2,Roger Rabbit's Car Toon Spin,30,17,15,30,5,0,717
+2026-12-14,月,TDL,a853aadd-2337-435a-b0a3-2c03db96e5e1,Snow White's Adventures,25,15,15,20,5,27,690
+2026-12-14,月,TDL,dfe25d8e-e234-4020-a261-30c6825d0680,Splash Mountain,40,23,25,40,5,0,717
+2026-12-14,月,TDL,512fd34c-2f0a-4e0a-bcc1-ef4d15c5f803,Star Tours: The Adventures Continue,30,15,15,25,5,0,717
+2026-12-14,月,TDL,05c7400b-866d-4d47-9cb1-8722fe6b22da,Stitch Encounter,10,10,10,10,10,0,538
+2026-12-14,月,TDL,4f0b3416-0b0a-419b-ba8c-6ee00b7d7144,The Enchanted Tiki Room: Stitch Presents “Aloha E Komo Mai!”,10,10,10,10,10,0,598
+2026-12-14,月,TDL,ca00a0e8-f069-4d0a-9d5e-10cb63010956,The Happy Ride with Baymax,80,54,50,70,25,0,717
+2026-12-14,月,TDL,077c390c-c214-40c4-83e9-93d8f8621141,Tom Sawyer Island Rafts,5,5,5,5,5,0,343
+2026-12-14,月,TDL,6ee0697f-57ba-4c7b-8216-7c55b21288d4,Western River Railroad,15,9,10,10,5,0,598
+2026-12-14,月,TDL,4876ec54-92ed-4b0c-8b1b-292bba89c61c,Westernland Shootin' Gallery,15,7,5,10,5,15,702
+2026-12-14,月,TDS,c15da0f5-9668-48ee-b93a-8b737b6acf5b,"20,000 Leagues Under the Sea",30,14,15,25,5,0,717
+2026-12-14,月,TDS,9fb0c97c-ebf7-4c25-8ea7-a3f4fe2aa9ec,Anna and Elsa's Frozen Journey,140,110,120,140,50,0,717
+2026-12-14,月,TDS,f37d7fe8-169f-459d-86f3-4843655358bd,Blowfish Balloon Race,40,20,25,30,5,0,717
+2026-12-14,月,TDS,76aed95a-dce8-4d03-8c2a-8ad69b3d0d4a,Caravan Carousel,5,5,5,5,5,0,657
+2026-12-14,月,TDS,2daf12ac-21fd-4bfd-bbf6-0c98bed03e8f,DisneySea Electric Railway (American Waterfront),25,12,10,20,5,0,717
+2026-12-14,月,TDS,c8744918-42c0-427d-8947-c3dbd1abf8d5,DisneySea Electric Railway (Port Discovery),20,11,10,20,5,0,717
+2026-12-14,月,TDS,8dbc5d52-ef41-406d-aaad-eb2e6bb3eaea,DisneySea Transit Steamer Line (American Waterfront),15,6,5,10,5,168,177
+2026-12-14,月,TDS,de24aae5-66b9-469f-91f6-ef6c3f3b665c,DisneySea Transit Steamer Line (Lost River Delta),25,9,5,15,5,493,224
+2026-12-14,月,TDS,7afc3143-befb-4a61-9c86-8d6869eb2ce3,DisneySea Transit Steamer Line (Mediterranean Harbor),20,9,5,20,5,499,204
+2026-12-14,月,TDS,c0224e78-abf6-4f89-b0d4-38647a98dd4d,Fairy Tinker Bell's Busy Buggies,40,25,30,40,5,0,717
+2026-12-14,月,TDS,2d56558a-d4d2-4f79-898c-178c2c20cf67,Flounder's Flying Fish Coaster,25,12,10,20,5,0,717
+2026-12-14,月,TDS,f66e072d-8bab-48e5-b8cf-6d1947bd291b,Indiana Jones Adventure®: Temple of the Crystal Skull,160,116,120,140,15,0,717
+2026-12-14,月,TDS,abbf5b3e-94e5-420a-8257-34594cd9d590,Jasmine's Flying Carpets,20,9,5,15,5,0,717
+2026-12-14,月,TDS,c8526be3-e82c-4692-ae44-e8f2d1142c8a,Journey to the Center of the Earth,180,113,120,160,25,0,717
+2026-12-14,月,TDS,c6c0d34d-531a-40d9-b711-3497fd53c28b,Jumpin' Jellyfish,20,12,15,20,5,0,717
+2026-12-14,月,TDS,179e4e82-26ed-4b04-bf21-f03808b61df4,Nemo & Friends SeaRider,15,14,15,15,5,0,717
+2026-12-14,月,TDS,e8c15bc6-aaab-44ef-8285-1d92ebd2c47d,Peter Pan's Never Land Adventure,50,33,40,50,5,0,717
+2026-12-14,月,TDS,dd942cd2-b364-4262-af12-ca1a5012528b,Raging Spirits,60,34,40,50,5,19,698
+2026-12-14,月,TDS,10b5b89e-02a6-4456-9ddd-69e06c2bded4,Rapunzel's Lantern Festival,50,31,40,40,5,0,717
+2026-12-14,月,TDS,58815e8e-7c01-4a42-8a00-1bd1c82a0252,Scuttle's Scooters,20,8,5,15,5,0,717
+2026-12-14,月,TDS,63ef07eb-9bfb-4782-885e-cfd08ced82f0,Sindbad's Storybook Voyage,10,5,5,5,5,0,717
+2026-12-14,月,TDS,3407ebac-c575-4c31-b794-1d271014d303,Soaring: Fantastic Flight,180,121,120,140,70,0,717
+2026-12-14,月,TDS,44df35ec-28cb-4465-9ae1-95a4d6445a82,The Leonardo Challenge,5,5,5,5,5,0,358
+2026-12-14,月,TDS,7594d3f2-b3d1-47a0-b64f-8bc01d373830,The Whirlpool,30,16,15,25,5,0,717
+2026-12-14,月,TDS,4ca7254c-7abc-4e52-82e0-9c562c096494,Tower of Terror,140,100,100,120,20,0,717
+2026-12-14,月,TDS,abb5d6ec-469e-4ab0-8685-5f04e9749653,Toy Story Mania!,120,95,100,120,40,0,717
+2026-12-14,月,TDS,71943126-e4ac-49c5-ac61-ac1687ad33af,Turtle Talk,40,17,15,20,5,0,717
+2026-12-14,月,TDS,2ca8f848-b8e2-4ba5-aa6e-e0fb37e85d0b,Venetian Gondolas,25,10,5,20,5,451,266
+2026-12-15,火,TDL,0de1b543-46fd-4c3f-81c8-31d0cab9ef63,“it's a small world”,20,12,15,15,5,0,718
+2026-12-15,火,TDL,cfaa7d1c-111e-49b9-b21b-134eac4000e8,Alice's Tea Party,15,7,5,10,5,0,718
+2026-12-15,火,TDL,037a13bf-b06e-4902-aa12-02d758d1718d,Beaver Brothers Explorer Canoes,15,7,5,15,5,6,354
+2026-12-15,火,TDL,e3577b4a-f1d9-4ec5-aacf-b99977ea88c9,Big Thunder Mountain,90,57,60,70,20,0,718
+2026-12-15,火,TDL,1fb05b7d-953a-4fa7-b7ed-db2eb62b85bf,Castle Carrousel,25,12,10,20,5,0,718
+2026-12-15,火,TDL,a0a63e1c-3fc6-4433-b9b1-f5e798ab1f00,Chip 'n Dale's Treehouse,5,5,5,5,5,0,718
+2026-12-15,火,TDL,83f11a48-0d22-4429-8e59-43fd611d6795,Country Bear Theater,15,12,10,15,5,0,600
+2026-12-15,火,TDL,2d215a6d-77a2-4c44-a2e3-c293c1289876,Donald's Boat,5,5,5,5,5,0,718
+2026-12-15,火,TDL,78510449-ec64-47d3-a140-7b473dbaddf2,Dumbo The Flying Elephant,40,33,30,40,5,19,699
+2026-12-15,火,TDL,e76670f0-9f5f-4918-8491-9bf51e73a596,Enchanted Tale of Beauty and the Beast,180,125,120,160,70,0,718
+2026-12-15,火,TDL,52c5e406-67e2-4d37-aee8-987644d87b63,Gadget's Go Coaster,30,15,15,25,5,0,718
+2026-12-15,火,TDL,74f17654-ceb1-4f12-9c19-ce6ed0587f33,Goofy's Paint 'n' Play House,15,9,10,15,5,0,600
+2026-12-15,火,TDL,8fce6b54-e3e4-40bb-a574-93c8327c3fab,Haunted Mansion “Holiday Nightmare”,70,50,50,60,15,27,691
+2026-12-15,火,TDL,e0887415-3da2-458c-8b88-0691e6b8ab63,Jungle Cruise: Wildlife Expeditions,30,15,15,25,5,0,718
+2026-12-15,火,TDL,02a96ff7-da13-48b5-b1a8-f29d9f6109fc,Mark Twain Riverboat,10,10,10,10,10,0,564
+2026-12-15,火,TDL,392ca2e8-afe0-4103-b296-c45bd373d036,Mickey's PhilharMagic,20,9,10,15,5,0,718
+2026-12-15,火,TDL,534ca90a-2626-4a45-9b7b-1964ed15678e,Minnie's House,50,26,30,45,5,0,718
+2026-12-15,火,TDL,4ed6a812-df04-4aa8-acb9-c6b164dbb706,"Monsters, Inc. Ride & Go Seek!",80,53,60,70,20,0,718
+2026-12-15,火,TDL,cf1e721e-ba51-4e48-a2bc-b07883091e88,Omnibus,5,5,5,5,5,168,192
+2026-12-15,火,TDL,e541ad8f-1457-469a-8f35-457555f475ad,Peter Pan's Flight,50,33,30,40,5,13,705
+2026-12-15,火,TDL,6922377e-0ff4-481f-9da3-35051938732a,Pinocchio's Daring Journey,20,10,10,15,5,0,718
+2026-12-15,火,TDL,52eb0fc9-5853-49c8-8c72-1e5e83aae1c1,Pirates of the Caribbean,25,16,15,20,5,0,718
+2026-12-15,火,TDL,a88464b5-2cf5-4ef1-b38f-96e07b233bf2,Pooh's Hunny Hunt,82,56,60,70,25,0,718
+2026-12-15,火,TDL,73384e33-a86a-4601-996f-61dbffba6ec2,Roger Rabbit's Car Toon Spin,35,23,25,35,5,0,718
+2026-12-15,火,TDL,a853aadd-2337-435a-b0a3-2c03db96e5e1,Snow White's Adventures,30,19,20,25,5,0,718
+2026-12-15,火,TDL,dfe25d8e-e234-4020-a261-30c6825d0680,Splash Mountain,70,48,50,60,15,12,706
+2026-12-15,火,TDL,512fd34c-2f0a-4e0a-bcc1-ef4d15c5f803,Star Tours: The Adventures Continue,25,9,10,15,5,0,718
+2026-12-15,火,TDL,05c7400b-866d-4d47-9cb1-8722fe6b22da,Stitch Encounter,10,10,10,10,10,0,540
+2026-12-15,火,TDL,4f0b3416-0b0a-419b-ba8c-6ee00b7d7144,The Enchanted Tiki Room: Stitch Presents “Aloha E Komo Mai!”,10,10,10,10,5,0,600
+2026-12-15,火,TDL,ca00a0e8-f069-4d0a-9d5e-10cb63010956,The Happy Ride with Baymax,140,77,80,100,30,0,718
+2026-12-15,火,TDL,077c390c-c214-40c4-83e9-93d8f8621141,Tom Sawyer Island Rafts,5,5,5,5,5,0,345
+2026-12-15,火,TDL,6ee0697f-57ba-4c7b-8216-7c55b21288d4,Western River Railroad,20,12,10,15,5,0,600
+2026-12-15,火,TDL,4876ec54-92ed-4b0c-8b1b-292bba89c61c,Westernland Shootin' Gallery,15,10,10,15,5,0,718
+2026-12-15,火,TDS,c15da0f5-9668-48ee-b93a-8b737b6acf5b,"20,000 Leagues Under the Sea",40,23,30,30,5,0,718
+2026-12-15,火,TDS,9fb0c97c-ebf7-4c25-8ea7-a3f4fe2aa9ec,Anna and Elsa's Frozen Journey,180,144,160,180,20,24,694
+2026-12-15,火,TDS,f37d7fe8-169f-459d-86f3-4843655358bd,Blowfish Balloon Race,40,26,30,40,5,1,717
+2026-12-15,火,TDS,76aed95a-dce8-4d03-8c2a-8ad69b3d0d4a,Caravan Carousel,5,5,5,5,5,0,658
+2026-12-15,火,TDS,2daf12ac-21fd-4bfd-bbf6-0c98bed03e8f,DisneySea Electric Railway (American Waterfront),25,13,10,20,5,0,718
+2026-12-15,火,TDS,c8744918-42c0-427d-8947-c3dbd1abf8d5,DisneySea Electric Railway (Port Discovery),25,13,15,20,5,0,718
+2026-12-15,火,TDS,8dbc5d52-ef41-406d-aaad-eb2e6bb3eaea,DisneySea Transit Steamer Line (American Waterfront),5,5,5,5,5,168,180
+2026-12-15,火,TDS,de24aae5-66b9-469f-91f6-ef6c3f3b665c,DisneySea Transit Steamer Line (Lost River Delta),20,11,10,20,5,504,214
+2026-12-15,火,TDS,7afc3143-befb-4a61-9c86-8d6869eb2ce3,DisneySea Transit Steamer Line (Mediterranean Harbor),15,8,5,15,5,498,207
+2026-12-15,火,TDS,c0224e78-abf6-4f89-b0d4-38647a98dd4d,Fairy Tinker Bell's Busy Buggies,50,36,40,50,5,22,696
+2026-12-15,火,TDS,2d56558a-d4d2-4f79-898c-178c2c20cf67,Flounder's Flying Fish Coaster,40,23,25,30,5,7,711
+2026-12-15,火,TDS,f66e072d-8bab-48e5-b8cf-6d1947bd291b,Indiana Jones Adventure®: Temple of the Crystal Skull,180,137,140,180,50,132,586
+2026-12-15,火,TDS,abbf5b3e-94e5-420a-8257-34594cd9d590,Jasmine's Flying Carpets,30,20,25,30,5,0,718
+2026-12-15,火,TDS,c8526be3-e82c-4692-ae44-e8f2d1142c8a,Journey to the Center of the Earth,200,162,180,180,25,0,718
+2026-12-15,火,TDS,c6c0d34d-531a-40d9-b711-3497fd53c28b,Jumpin' Jellyfish,30,16,15,25,5,0,718
+2026-12-15,火,TDS,179e4e82-26ed-4b04-bf21-f03808b61df4,Nemo & Friends SeaRider,30,15,15,20,5,0,718
+2026-12-15,火,TDS,e8c15bc6-aaab-44ef-8285-1d92ebd2c47d,Peter Pan's Never Land Adventure,90,57,60,80,10,0,718
+2026-12-15,火,TDS,dd942cd2-b364-4262-af12-ca1a5012528b,Raging Spirits,100,78,80,100,5,13,705
+2026-12-15,火,TDS,10b5b89e-02a6-4456-9ddd-69e06c2bded4,Rapunzel's Lantern Festival,120,73,80,100,20,27,691
+2026-12-15,火,TDS,58815e8e-7c01-4a42-8a00-1bd1c82a0252,Scuttle's Scooters,25,15,20,20,5,0,718
+2026-12-15,火,TDS,63ef07eb-9bfb-4782-885e-cfd08ced82f0,Sindbad's Storybook Voyage,20,10,10,15,5,0,718
+2026-12-15,火,TDS,3407ebac-c575-4c31-b794-1d271014d303,Soaring: Fantastic Flight,180,154,160,180,90,0,718
+2026-12-15,火,TDS,44df35ec-28cb-4465-9ae1-95a4d6445a82,The Leonardo Challenge,5,5,5,5,5,0,360
+2026-12-15,火,TDS,7594d3f2-b3d1-47a0-b64f-8bc01d373830,The Whirlpool,40,19,20,30,5,0,718
+2026-12-15,火,TDS,4ca7254c-7abc-4e52-82e0-9c562c096494,Tower of Terror,200,157,160,200,30,0,718
+2026-12-15,火,TDS,abb5d6ec-469e-4ab0-8685-5f04e9749653,Toy Story Mania!,160,120,120,140,30,0,718
+2026-12-15,火,TDS,71943126-e4ac-49c5-ac61-ac1687ad33af,Turtle Talk,40,19,20,25,5,0,718
+2026-12-15,火,TDS,2ca8f848-b8e2-4ba5-aa6e-e0fb37e85d0b,Venetian Gondolas,40,16,15,30,5,475,243
+2026-12-16,水,TDL,0de1b543-46fd-4c3f-81c8-31d0cab9ef63,“it's a small world”,15,12,15,15,5,0,717
+2026-12-16,水,TDL,cfaa7d1c-111e-49b9-b21b-134eac4000e8,Alice's Tea Party,15,7,5,10,5,0,717
+2026-12-16,水,TDL,037a13bf-b06e-4902-aa12-02d758d1718d,Beaver Brothers Explorer Canoes,20,7,5,15,5,3,357
+2026-12-16,水,TDL,e3577b4a-f1d9-4ec5-aacf-b99977ea88c9,Big Thunder Mountain,70,53,50,60,15,0,717
+2026-12-16,水,TDL,1fb05b7d-953a-4fa7-b7ed-db2eb62b85bf,Castle Carrousel,25,11,10,15,5,0,717
+2026-12-16,水,TDL,a0a63e1c-3fc6-4433-b9b1-f5e798ab1f00,Chip 'n Dale's Treehouse,5,5,5,5,5,0,717
+2026-12-16,水,TDL,83f11a48-0d22-4429-8e59-43fd611d6795,Country Bear Theater,15,12,10,15,10,0,600
+2026-12-16,水,TDL,2d215a6d-77a2-4c44-a2e3-c293c1289876,Donald's Boat,5,5,5,5,5,0,717
+2026-12-16,水,TDL,78510449-ec64-47d3-a140-7b473dbaddf2,Dumbo The Flying Elephant,40,33,30,40,5,21,696
+2026-12-16,水,TDL,e76670f0-9f5f-4918-8491-9bf51e73a596,Enchanted Tale of Beauty and the Beast,180,127,120,160,80,0,717
+2026-12-16,水,TDL,52c5e406-67e2-4d37-aee8-987644d87b63,Gadget's Go Coaster,25,15,15,25,5,0,717
+2026-12-16,水,TDL,74f17654-ceb1-4f12-9c19-ce6ed0587f33,Goofy's Paint 'n' Play House,15,9,10,10,5,0,600
+2026-12-16,水,TDL,8fce6b54-e3e4-40bb-a574-93c8327c3fab,Haunted Mansion “Holiday Nightmare”,60,43,40,50,20,0,717
+2026-12-16,水,TDL,e0887415-3da2-458c-8b88-0691e6b8ab63,Jungle Cruise: Wildlife Expeditions,25,13,15,20,5,0,717
+2026-12-16,水,TDL,02a96ff7-da13-48b5-b1a8-f29d9f6109fc,Mark Twain Riverboat,10,10,10,10,10,0,564
+2026-12-16,水,TDL,392ca2e8-afe0-4103-b296-c45bd373d036,Mickey's PhilharMagic,20,8,5,15,5,3,714
+2026-12-16,水,TDL,534ca90a-2626-4a45-9b7b-1964ed15678e,Minnie's House,40,21,20,30,5,0,717
+2026-12-16,水,TDL,4ed6a812-df04-4aa8-acb9-c6b164dbb706,"Monsters, Inc. Ride & Go Seek!",70,50,50,70,20,87,630
+2026-12-16,水,TDL,cf1e721e-ba51-4e48-a2bc-b07883091e88,Omnibus,5,5,5,5,5,246,114
+2026-12-16,水,TDL,e541ad8f-1457-469a-8f35-457555f475ad,Peter Pan's Flight,50,32,30,40,5,18,699
+2026-12-16,水,TDL,6922377e-0ff4-481f-9da3-35051938732a,Pinocchio's Daring Journey,25,10,10,15,5,21,696
+2026-12-16,水,TDL,52eb0fc9-5853-49c8-8c72-1e5e83aae1c1,Pirates of the Caribbean,20,15,15,20,5,3,714
+2026-12-16,水,TDL,a88464b5-2cf5-4ef1-b38f-96e07b233bf2,Pooh's Hunny Hunt,82,55,50,70,20,54,663
+2026-12-16,水,TDL,73384e33-a86a-4601-996f-61dbffba6ec2,Roger Rabbit's Car Toon Spin,40,23,25,35,5,0,717
+2026-12-16,水,TDL,a853aadd-2337-435a-b0a3-2c03db96e5e1,Snow White's Adventures,30,18,20,25,5,3,714
+2026-12-16,水,TDL,dfe25d8e-e234-4020-a261-30c6825d0680,Splash Mountain,50,42,40,50,10,0,717
+2026-12-16,水,TDL,512fd34c-2f0a-4e0a-bcc1-ef4d15c5f803,Star Tours: The Adventures Continue,25,14,15,20,5,3,714
+2026-12-16,水,TDL,05c7400b-866d-4d47-9cb1-8722fe6b22da,Stitch Encounter,10,10,10,10,10,0,540
+2026-12-16,水,TDL,4f0b3416-0b0a-419b-ba8c-6ee00b7d7144,The Enchanted Tiki Room: Stitch Presents “Aloha E Komo Mai!”,10,10,10,10,10,0,600
+2026-12-16,水,TDL,ca00a0e8-f069-4d0a-9d5e-10cb63010956,The Happy Ride with Baymax,120,76,70,90,40,0,717
+2026-12-16,水,TDL,077c390c-c214-40c4-83e9-93d8f8621141,Tom Sawyer Island Rafts,5,5,5,5,5,0,345
+2026-12-16,水,TDL,6ee0697f-57ba-4c7b-8216-7c55b21288d4,Western River Railroad,20,13,15,20,5,0,600
+2026-12-16,水,TDL,4876ec54-92ed-4b0c-8b1b-292bba89c61c,Westernland Shootin' Gallery,20,8,5,15,5,0,717
+2026-12-16,水,TDS,c15da0f5-9668-48ee-b93a-8b737b6acf5b,"20,000 Leagues Under the Sea",40,21,25,30,5,0,717
+2026-12-16,水,TDS,9fb0c97c-ebf7-4c25-8ea7-a3f4fe2aa9ec,Anna and Elsa's Frozen Journey,160,143,160,160,50,0,717
+2026-12-16,水,TDS,f37d7fe8-169f-459d-86f3-4843655358bd,Blowfish Balloon Race,40,25,30,40,5,0,717
+2026-12-16,水,TDS,76aed95a-dce8-4d03-8c2a-8ad69b3d0d4a,Caravan Carousel,5,5,5,5,5,0,657
+2026-12-16,水,TDS,2daf12ac-21fd-4bfd-bbf6-0c98bed03e8f,DisneySea Electric Railway (American Waterfront),25,12,15,20,5,0,717
+2026-12-16,水,TDS,c8744918-42c0-427d-8947-c3dbd1abf8d5,DisneySea Electric Railway (Port Discovery),25,12,15,20,5,0,717
+2026-12-16,水,TDS,8dbc5d52-ef41-406d-aaad-eb2e6bb3eaea,DisneySea Transit Steamer Line (American Waterfront),20,8,5,10,5,159,189
+2026-12-16,水,TDS,de24aae5-66b9-469f-91f6-ef6c3f3b665c,DisneySea Transit Steamer Line (Lost River Delta),30,9,5,25,5,492,225
+2026-12-16,水,TDS,7afc3143-befb-4a61-9c86-8d6869eb2ce3,DisneySea Transit Steamer Line (Mediterranean Harbor),15,9,5,15,5,501,204
+2026-12-16,水,TDS,c0224e78-abf6-4f89-b0d4-38647a98dd4d,Fairy Tinker Bell's Busy Buggies,50,37,40,50,5,18,699
+2026-12-16,水,TDS,2d56558a-d4d2-4f79-898c-178c2c20cf67,Flounder's Flying Fish Coaster,40,24,25,40,5,6,711
+2026-12-16,水,TDS,f66e072d-8bab-48e5-b8cf-6d1947bd291b,Indiana Jones Adventure®: Temple of the Crystal Skull,180,152,160,180,30,0,717
+2026-12-16,水,TDS,abbf5b3e-94e5-420a-8257-34594cd9d590,Jasmine's Flying Carpets,30,20,20,25,5,3,714
+2026-12-16,水,TDS,c8526be3-e82c-4692-ae44-e8f2d1142c8a,Journey to the Center of the Earth,200,161,160,180,40,0,717
+2026-12-16,水,TDS,c6c0d34d-531a-40d9-b711-3497fd53c28b,Jumpin' Jellyfish,25,16,20,25,5,0,717
+2026-12-16,水,TDS,179e4e82-26ed-4b04-bf21-f03808b61df4,Nemo & Friends SeaRider,20,16,15,20,15,0,717
+2026-12-16,水,TDS,e8c15bc6-aaab-44ef-8285-1d92ebd2c47d,Peter Pan's Never Land Adventure,90,56,60,80,5,0,717
+2026-12-16,水,TDS,dd942cd2-b364-4262-af12-ca1a5012528b,Raging Spirits,100,74,80,90,5,0,717
+2026-12-16,水,TDS,10b5b89e-02a6-4456-9ddd-69e06c2bded4,Rapunzel's Lantern Festival,100,65,70,90,5,105,612
+2026-12-16,水,TDS,58815e8e-7c01-4a42-8a00-1bd1c82a0252,Scuttle's Scooters,30,16,15,25,5,0,717
+2026-12-16,水,TDS,63ef07eb-9bfb-4782-885e-cfd08ced82f0,Sindbad's Storybook Voyage,20,11,10,20,5,72,645
+2026-12-16,水,TDS,3407ebac-c575-4c31-b794-1d271014d303,Soaring: Fantastic Flight,180,150,160,180,80,0,717
+2026-12-16,水,TDS,44df35ec-28cb-4465-9ae1-95a4d6445a82,The Leonardo Challenge,5,5,5,5,5,0,360
+2026-12-16,水,TDS,7594d3f2-b3d1-47a0-b64f-8bc01d373830,The Whirlpool,30,19,25,30,5,0,717
+2026-12-16,水,TDS,4ca7254c-7abc-4e52-82e0-9c562c096494,Tower of Terror,200,158,160,180,20,0,717
+2026-12-16,水,TDS,abb5d6ec-469e-4ab0-8685-5f04e9749653,Toy Story Mania!,180,119,120,160,50,0,717
+2026-12-16,水,TDS,71943126-e4ac-49c5-ac61-ac1687ad33af,Turtle Talk,30,19,20,30,5,0,717
+2026-12-16,水,TDS,2ca8f848-b8e2-4ba5-aa6e-e0fb37e85d0b,Venetian Gondolas,40,19,20,30,5,504,213
+2026-12-17,木,TDL,0de1b543-46fd-4c3f-81c8-31d0cab9ef63,“it's a small world”,15,6,5,10,5,0,717
+2026-12-17,木,TDL,cfaa7d1c-111e-49b9-b21b-134eac4000e8,Alice's Tea Party,5,5,5,5,5,0,717
+2026-12-17,木,TDL,037a13bf-b06e-4902-aa12-02d758d1718d,Beaver Brothers Explorer Canoes,10,5,5,5,5,3,357
+2026-12-17,木,TDL,e3577b4a-f1d9-4ec5-aacf-b99977ea88c9,Big Thunder Mountain,50,29,30,50,5,0,717
+2026-12-17,木,TDL,1fb05b7d-953a-4fa7-b7ed-db2eb62b85bf,Castle Carrousel,5,5,5,5,5,0,717
+2026-12-17,木,TDL,a0a63e1c-3fc6-4433-b9b1-f5e798ab1f00,Chip 'n Dale's Treehouse,5,5,5,5,5,0,717
+2026-12-17,木,TDL,83f11a48-0d22-4429-8e59-43fd611d6795,Country Bear Theater,15,15,15,15,5,0,598
+2026-12-17,木,TDL,2d215a6d-77a2-4c44-a2e3-c293c1289876,Donald's Boat,5,5,5,5,5,0,717
+2026-12-17,木,TDL,78510449-ec64-47d3-a140-7b473dbaddf2,Dumbo The Flying Elephant,40,17,20,30,5,8,709
+2026-12-17,木,TDL,e76670f0-9f5f-4918-8491-9bf51e73a596,Enchanted Tale of Beauty and the Beast,140,82,90,120,20,0,717
+2026-12-17,木,TDL,52c5e406-67e2-4d37-aee8-987644d87b63,Gadget's Go Coaster,15,7,5,15,5,0,717
+2026-12-17,木,TDL,74f17654-ceb1-4f12-9c19-ce6ed0587f33,Goofy's Paint 'n' Play House,10,5,5,5,5,0,598
+2026-12-17,木,TDL,8fce6b54-e3e4-40bb-a574-93c8327c3fab,Haunted Mansion “Holiday Nightmare”,50,33,40,40,5,0,717
+2026-12-17,木,TDL,e0887415-3da2-458c-8b88-0691e6b8ab63,Jungle Cruise: Wildlife Expeditions,15,8,5,15,5,0,717
+2026-12-17,木,TDL,02a96ff7-da13-48b5-b1a8-f29d9f6109fc,Mark Twain Riverboat,5,5,5,5,5,0,564
+2026-12-17,木,TDL,392ca2e8-afe0-4103-b296-c45bd373d036,Mickey's PhilharMagic,5,5,5,5,5,4,713
+2026-12-17,木,TDL,534ca90a-2626-4a45-9b7b-1964ed15678e,Minnie's House,30,14,15,20,5,0,717
+2026-12-17,木,TDL,4ed6a812-df04-4aa8-acb9-c6b164dbb706,"Monsters, Inc. Ride & Go Seek!",60,37,40,50,15,0,717
+2026-12-17,木,TDL,cf1e721e-ba51-4e48-a2bc-b07883091e88,Omnibus,5,5,5,5,5,132,228
+2026-12-17,木,TDL,e541ad8f-1457-469a-8f35-457555f475ad,Peter Pan's Flight,40,30,30,40,5,52,665
+2026-12-17,木,TDL,6922377e-0ff4-481f-9da3-35051938732a,Pinocchio's Daring Journey,10,7,5,10,5,0,717
+2026-12-17,木,TDL,52eb0fc9-5853-49c8-8c72-1e5e83aae1c1,Pirates of the Caribbean,15,9,10,15,5,0,717
+2026-12-17,木,TDL,a88464b5-2cf5-4ef1-b38f-96e07b233bf2,Pooh's Hunny Hunt,60,36,40,50,8,0,717
+2026-12-17,木,TDL,73384e33-a86a-4601-996f-61dbffba6ec2,Roger Rabbit's Car Toon Spin,30,16,20,25,5,0,717
+2026-12-17,木,TDL,a853aadd-2337-435a-b0a3-2c03db96e5e1,Snow White's Adventures,20,16,15,20,5,0,717
+2026-12-17,木,TDL,dfe25d8e-e234-4020-a261-30c6825d0680,Splash Mountain,40,22,20,40,5,0,717
+2026-12-17,木,TDL,512fd34c-2f0a-4e0a-bcc1-ef4d15c5f803,Star Tours: The Adventures Continue,30,16,15,25,5,8,709
+2026-12-17,木,TDL,05c7400b-866d-4d47-9cb1-8722fe6b22da,Stitch Encounter,10,10,10,10,10,0,540
+2026-12-17,木,TDL,4f0b3416-0b0a-419b-ba8c-6ee00b7d7144,The Enchanted Tiki Room: Stitch Presents “Aloha E Komo Mai!”,10,10,10,10,5,0,598
+2026-12-17,木,TDL,ca00a0e8-f069-4d0a-9d5e-10cb63010956,The Happy Ride with Baymax,70,51,50,70,25,0,717
+2026-12-17,木,TDL,077c390c-c214-40c4-83e9-93d8f8621141,Tom Sawyer Island Rafts,5,5,5,5,5,0,345
+2026-12-17,木,TDL,6ee0697f-57ba-4c7b-8216-7c55b21288d4,Western River Railroad,25,9,10,15,5,0,600
+2026-12-17,木,TDL,4876ec54-92ed-4b0c-8b1b-292bba89c61c,Westernland Shootin' Gallery,10,5,5,5,5,0,717
+2026-12-17,木,TDS,c15da0f5-9668-48ee-b93a-8b737b6acf5b,"20,000 Leagues Under the Sea",40,17,20,30,5,0,717
+2026-12-17,木,TDS,9fb0c97c-ebf7-4c25-8ea7-a3f4fe2aa9ec,Anna and Elsa's Frozen Journey,160,115,120,140,40,0,717
+2026-12-17,木,TDS,f37d7fe8-169f-459d-86f3-4843655358bd,Blowfish Balloon Race,40,23,25,40,5,0,717
+2026-12-17,木,TDS,76aed95a-dce8-4d03-8c2a-8ad69b3d0d4a,Caravan Carousel,5,5,5,5,5,0,657
+2026-12-17,木,TDS,2daf12ac-21fd-4bfd-bbf6-0c98bed03e8f,DisneySea Electric Railway (American Waterfront),25,10,10,20,5,96,621
+2026-12-17,木,TDS,c8744918-42c0-427d-8947-c3dbd1abf8d5,DisneySea Electric Railway (Port Discovery),15,9,5,15,5,96,621
+2026-12-17,木,TDS,8dbc5d52-ef41-406d-aaad-eb2e6bb3eaea,DisneySea Transit Steamer Line (American Waterfront),5,5,5,5,5,165,183
+2026-12-17,木,TDS,de24aae5-66b9-469f-91f6-ef6c3f3b665c,DisneySea Transit Steamer Line (Lost River Delta),20,8,5,20,5,464,253
+2026-12-17,木,TDS,7afc3143-befb-4a61-9c86-8d6869eb2ce3,DisneySea Transit Steamer Line (Mediterranean Harbor),20,9,10,15,5,490,213
+2026-12-17,木,TDS,c0224e78-abf6-4f89-b0d4-38647a98dd4d,Fairy Tinker Bell's Busy Buggies,40,20,20,40,5,49,668
+2026-12-17,木,TDS,2d56558a-d4d2-4f79-898c-178c2c20cf67,Flounder's Flying Fish Coaster,30,13,10,25,5,0,717
+2026-12-17,木,TDS,f66e072d-8bab-48e5-b8cf-6d1947bd291b,Indiana Jones Adventure®: Temple of the Crystal Skull,160,127,140,140,20,0,717
+2026-12-17,木,TDS,abbf5b3e-94e5-420a-8257-34594cd9d590,Jasmine's Flying Carpets,25,10,5,20,5,0,717
+2026-12-17,木,TDS,c8526be3-e82c-4692-ae44-e8f2d1142c8a,Journey to the Center of the Earth,180,129,140,160,30,0,717
+2026-12-17,木,TDS,c6c0d34d-531a-40d9-b711-3497fd53c28b,Jumpin' Jellyfish,30,13,10,25,5,0,717
+2026-12-17,木,TDS,179e4e82-26ed-4b04-bf21-f03808b61df4,Nemo & Friends SeaRider,15,15,15,15,15,0,717
+2026-12-17,木,TDS,e8c15bc6-aaab-44ef-8285-1d92ebd2c47d,Peter Pan's Never Land Adventure,50,32,40,50,5,0,717
+2026-12-17,木,TDS,dd942cd2-b364-4262-af12-ca1a5012528b,Raging Spirits,60,33,30,60,5,0,717
+2026-12-17,木,TDS,10b5b89e-02a6-4456-9ddd-69e06c2bded4,Rapunzel's Lantern Festival,50,28,30,40,5,0,717
+2026-12-17,木,TDS,58815e8e-7c01-4a42-8a00-1bd1c82a0252,Scuttle's Scooters,20,7,5,15,5,0,717
+2026-12-17,木,TDS,63ef07eb-9bfb-4782-885e-cfd08ced82f0,Sindbad's Storybook Voyage,10,6,5,10,5,0,717
+2026-12-17,木,TDS,3407ebac-c575-4c31-b794-1d271014d303,Soaring: Fantastic Flight,180,122,120,140,70,9,708
+2026-12-17,木,TDS,44df35ec-28cb-4465-9ae1-95a4d6445a82,The Leonardo Challenge,5,5,5,5,5,0,360
+2026-12-17,木,TDS,7594d3f2-b3d1-47a0-b64f-8bc01d373830,The Whirlpool,30,16,15,30,5,0,717
+2026-12-17,木,TDS,4ca7254c-7abc-4e52-82e0-9c562c096494,Tower of Terror,140,112,120,140,20,0,717
+2026-12-17,木,TDS,abb5d6ec-469e-4ab0-8685-5f04e9749653,Toy Story Mania!,120,93,100,120,30,0,717
+2026-12-17,木,TDS,71943126-e4ac-49c5-ac61-ac1687ad33af,Turtle Talk,30,17,15,20,5,0,717
+2026-12-17,木,TDS,2ca8f848-b8e2-4ba5-aa6e-e0fb37e85d0b,Venetian Gondolas,30,9,5,20,5,438,279
