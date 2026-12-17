@@ -389,11 +389,18 @@ function renderFireworks(){
  const fill=$('fwFill');fill.style.width=go+'%';fill.style.background=`hsl(${go} 85% 52%)`;
  $('fwReason').textContent=reason+'（現在の観測に基づく目安です）';
 }
+let lastAmedasTemp=null;
+function updateCostumeIcon(){
+ const el=$('costumeIcon');if(!el)return;
+ const tv=Number.isFinite(lastAmedasTemp)?lastAmedasTemp:18;
+ const gr=!heroIsBtm(),pfx=gr?'icon_gr_':'icon_',q=gr?'?v=1':null;
+ el.src=tv>=30?pfx+'short.png'+(q||'?v=2'):tv>=21?pfx+'shirt.png'+(q||'?v=2'):tv>=16?pfx+'vest.png'+(q||'?v=2'):tv>=11?pfx+'jacket.png'+(q||'?v=2'):tv>5?pfx+'coat.png'+(q||'?v=2'):pfx+'coat.gif'+(q||'?v=1');
+}
 async function loadAmedas(){
  const d=await json(AMEDAS,'アメダスデータを取得できません');
  const val=x=>Array.isArray(x)?x[0]:x;
  $('currentTemp').innerHTML=`${val(d.temp)??'--'}<em> ℃</em>`;
- const tv=Number(val(d.temp));if(Number.isFinite(tv)){$('costumeIcon').src=tv>=30?'icon_short.png?v=2':tv>=21?'icon_shirt.png?v=2':tv>=16?'icon_vest.png?v=2':tv>=11?'icon_jacket.png?v=2':tv>5?'icon_coat.png?v=2':'icon_coat.gif?v=1'}
+ const tv=Number(val(d.temp));if(Number.isFinite(tv)){lastAmedasTemp=tv;updateCostumeIcon()}
  $('currentWind').innerHTML=`${val(d.wind)??'--'}<em> m/s</em>`;
  const wdCode=val(d.windDirection),wsVal=val(d.wind);
  if(wdCode!=null&&Number(wdCode)!==0){const toward=(Number(wdCode)*22.5+180)%360;const wv=Number(wsVal);const wc=!Number.isFinite(wv)||wv<1?'#dce1dc':wv<5?'#29aaff':wv<8?'#1e5aff':wv<12?'#ffdc00':wv<18?'#ff8c00':'#ff281e';$('currentDirection').innerHTML=windDir(wdCode).replace('風','')+` <svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-1px;transform:rotate(${toward}deg)"><path d="M12 1 L20 22 L12 16 L4 22 Z" fill="${wc}"/></svg>`}
@@ -555,6 +562,7 @@ function heroIsBtm(){return heroSel.id===BTM_ID}
 function heroRange(){return heroSel.park==='tds'?seaRange:parkRange}
 function heroBgPrefix(){return heroIsBtm()?'':heroSel.id===INDY_ID?'indy_':(heroSel.park==='tds'?'tds_':'tdl_')}
 function applyHeroHead(){
+ updateCostumeIcon();
  const eb=$('heroEyebrow');if(eb)eb.textContent=heroSel.park==='tds'?'TOKYO DISNEYSEA':'TOKYO DISNEYLAND';
  const t=$('heroTitle');
  if(t){
