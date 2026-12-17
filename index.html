@@ -488,6 +488,7 @@ function rideRow(x,nm,i){
 }
 
 const BTM_ID='e3577b4a-f1d9-4ec5-aacf-b99977ea88c9';
+const INDY_ID='f66e072d-8bab-48e5-b8cf-6d1947bd291b';
 const JP_NAMES={
 'Big Thunder Mountain':'ビッグサンダー・マウンテン','Splash Mountain':'スプラッシュ・マウンテン',
 'Enchanted Tale of Beauty and the Beast':'美女と野獣“魔法のものがたり”','The Happy Ride with Baymax':'ベイマックスのハッピーライド',
@@ -533,7 +534,7 @@ let heroSel={park:'tdl',id:BTM_ID,en:'Big Thunder Mountain'};
 try{const sv=JSON.parse(localStorage.getItem('heroRide')||'null');if(sv&&sv.id&&(sv.park==='tdl'||sv.park==='tds'))heroSel={park:sv.park,id:sv.id,en:sv.en||''}}catch(e){}
 function heroIsBtm(){return heroSel.id===BTM_ID}
 function heroRange(){return heroSel.park==='tds'?seaRange:parkRange}
-function heroBgPrefix(){return heroIsBtm()?'':(heroSel.park==='tds'?'tds_':'tdl_')}
+function heroBgPrefix(){return heroIsBtm()?'':heroSel.id===INDY_ID?'indy_':(heroSel.park==='tds'?'tds_':'tdl_')}
 function applyHeroHead(){
  const eb=$('heroEyebrow');if(eb)eb.textContent=heroSel.park==='tds'?'TOKYO DISNEYSEA':'TOKYO DISNEYLAND';
  const t=$('heroTitle');
@@ -672,6 +673,7 @@ function renderSeaLive(data){
  $('seaClosedRides').innerHTML=closedRidesHtml(lastSeaDown,seaDowntime,seaRange,true);
  loadSeaDowntimes();
  buildHeroOptions();updateHeroCard();
+ if(heroSel.park==='tds')renderBtmGraph();
  fitSwipe($('top3Swipe'));fitSwipe($('closedSwipe'));
 }
 function updateBtmEndTime(){
@@ -947,6 +949,15 @@ function renderBtmGraph(){
  if(btmHistory.length){const lastH=Math.max(...btmHistory.map(x=>x.m));samples=btmHistory.concat(samples.filter(x=>x.m>lastH))}
  samples.sort((a,b)=>a.m-b.m);
  const {open,close}=hr;
+ // 履歴の最終記録が現在より古いと線が現在位置に届かないため、ライブ現在値を
+ // 現在時刻の点として補う（ラインカット済み・営業時間外・ライブ値なしは従来どおり）
+ const liveRide=heroLiveRide();
+ const liveW=liveRide&&liveRide.status==='OPERATING'?liveRide.queue?.STANDBY?.waitTime:null;
+ if(btmCut==null&&Number.isFinite(liveW)&&preNow>=open&&preNow<=close&&samples.some(x=>x.w!=null)){
+  const lastS=samples[samples.length-1];
+  if(!lastS||lastS.m<preNow)samples.push({m:preNow,w:liveW});
+  else if(lastS.m===preNow&&lastS.w!==liveW)samples[samples.length-1]={m:preNow,w:liveW};
+ }
  const stops=[];{let cs=null;for(const p of samples){if(p.w==null){if(!cs)cs={start:p.m,end:null}}else if(cs){cs.end=p.m;stops.push(cs);cs=null}}if(cs)stops.push(cs)}
  const extraT=samples.filter(x=>x.w!=null&&x.m>close);
  const hasPEP=extraT.length>=2;
