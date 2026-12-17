@@ -531,7 +531,26 @@ const JP_NAMES={
 };
 function jpName(en){return JP_NAMES[en]||en||'名称不明'}
 let heroSel={park:'tdl',id:BTM_ID,en:'Big Thunder Mountain'};
-try{const sv=JSON.parse(localStorage.getItem('heroRide')||'null');if(sv&&sv.id&&(sv.park==='tdl'||sv.park==='tds'))heroSel={park:sv.park,id:sv.id,en:sv.en||''}}catch(e){}
+function heroCookieGet(){try{const m=document.cookie.match(/(?:^|;\s*)heroRide=([^;]*)/);return m?JSON.parse(decodeURIComponent(m[1])):null}catch(e){return null}}
+function saveHeroSel(){
+ try{localStorage.setItem('heroRide',JSON.stringify(heroSel))}catch(e){}
+ try{document.cookie='heroRide='+encodeURIComponent(JSON.stringify(heroSel))+'; max-age='+(365*24*60*60)+'; path=/; SameSite=Lax'}catch(e){}
+ try{const u=new URL(location.href);u.searchParams.set('ride',heroSel.park+':'+heroSel.id);history.replaceState(null,'',u)}catch(e){}
+}
+try{
+ const valid=v=>v&&v.id&&(v.park==='tdl'||v.park==='tds')?{park:v.park,id:v.id,en:v.en||''}:null;
+ let sv=null;
+ try{sv=valid(JSON.parse(localStorage.getItem('heroRide')||'null'))}catch(e){}
+ if(!sv)sv=valid(heroCookieGet());
+ if(sv)heroSel=sv;
+ const rp=new URLSearchParams(location.search).get('ride');
+ if(rp){
+  const i=rp.indexOf(':');
+  const park=i>0?rp.slice(0,i):(rp===INDY_ID?'tds':'tdl');
+  const id=i>0?rp.slice(i+1):rp;
+  if(id&&(park==='tdl'||park==='tds')){heroSel={park,id,en:(sv&&sv.id===id)?sv.en:''};saveHeroSel()}
+ }
+}catch(e){}
 function heroIsBtm(){return heroSel.id===BTM_ID}
 function heroRange(){return heroSel.park==='tds'?seaRange:parkRange}
 function heroBgPrefix(){return heroIsBtm()?'':heroSel.id===INDY_ID?'indy_':(heroSel.park==='tds'?'tds_':'tdl_')}
@@ -545,7 +564,7 @@ function applyHeroHead(){
   t.style.fontSize=len<=18?'':len<=26?'23px':len<=36?'19px':'16px';
  }
  const gt=$('heroGraphTitle');if(gt)gt.textContent=jpName(heroSel.en);
- const sel=$('heroSelect');if(sel&&sel.value!==heroSel.park+':'+heroSel.id)sel.value=heroSel.park+':'+heroSel.id;
+ const sel=$('heroSelect');if(sel&&sel.value!==heroSel.park+':'+heroSel.id&&sel.querySelector('option[value="'+heroSel.park+':'+heroSel.id+'"]'))sel.value=heroSel.park+':'+heroSel.id;
 }
 function heroLiveRide(){
  const data=heroSel.park==='tds'?lastSeaLiveData:lastLiveData;
@@ -587,8 +606,13 @@ function buildHeroOptions(){
  const tdl=mk(lastLiveData,'tdl'),tds=mk(lastSeaLiveData,'tds');
  if(!tdl&&!tds)return;
  sel.innerHTML=(tdl?`<optgroup label="東京ディズニーランド">${tdl}</optgroup>`:'')+(tds?`<optgroup label="東京ディズニーシー">${tds}</optgroup>`:'');
- sel.value=heroSel.park+':'+heroSel.id;
- if(sel.value!==heroSel.park+':'+heroSel.id){heroSel={park:'tdl',id:BTM_ID,en:'Big Thunder Mountain'};sel.value='tdl:'+BTM_ID;applyHeroHead()}
+ const has=(park,id)=>!!sel.querySelector('option[value="'+park+':'+id+'"]');
+ if(!has(heroSel.park,heroSel.id)){
+  const other=heroSel.park==='tds'?'tdl':'tds';
+  if(has(other,heroSel.id)){heroSel.park=other;saveHeroSel();applyHeroHead();applyParkPanels()}
+  else if(lastLiveData&&lastSeaLiveData){heroSel={park:'tdl',id:BTM_ID,en:'Big Thunder Mountain'};saveHeroSel();applyHeroHead();applyParkPanels()}
+ }
+ if(has(heroSel.park,heroSel.id))sel.value=heroSel.park+':'+heroSel.id;
 }
 function resetHeroGraph(){
  btmHistory=[];btmHistoryAt=0;btmCut=null;btmYday=null;btmYdayDate='';btmDayCache={};btmPastRendered={};btmTodayStamp='';
@@ -601,7 +625,7 @@ function resetHeroGraph(){
 }
 function selectHero(park,id,en){
  heroSel={park,id,en:en||heroSel.en};
- try{localStorage.setItem('heroRide',JSON.stringify(heroSel))}catch(e){}
+ saveHeroSel();
  applyHeroHead();
  applyParkPanels();
  updateHeroCard();
@@ -1682,7 +1706,7 @@ async function checkPageUpdate(){
  try{
   const r=await fetch(location.href,{method:'HEAD',cache:'no-store'});
   const lm=Date.parse(r.headers.get('last-modified')||'')||0;
-  if(lm&&pageLM&&lm>pageLM+2000){location.replace(location.pathname+'?v='+Date.now());return}
+  if(lm&&pageLM&&lm>pageLM+2000){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u);return}
  }catch(e){}
  updateChecking=false;
 }
