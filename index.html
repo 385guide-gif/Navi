@@ -75,12 +75,13 @@ header{display:flex;justify-content:space-between;align-items:center;gap:8px;pad
 .fw-track{height:10px;border-radius:6px;background:#ffffff22;margin:6px 0 5px;overflow:hidden}
 .fw-fill{height:100%;width:0%;border-radius:6px;background:hsl(100 85% 52%);transition:width .6s ease,background .6s ease}
 .fw-reason{font-size:10px;color:#d7e0e7;line-height:1.5}
-.hero{min-height:200px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:12px 4px 22px;text-shadow:0 2px 12px #000}
+.hero{min-height:200px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 4px 22px;text-shadow:0 2px 12px #000}
 .hero-left{flex:1;min-width:0}
 .eyebrow{font-size:10px;letter-spacing:.22em;color:#ffe0aa;font-weight:800}
 h1{font-size:28px;line-height:1.12;margin:7px 0 6px;font-weight:900}
 .hero p{font-size:12px;margin:0;color:#f0f2f3}
-.hero-select{display:block;width:100%;box-sizing:border-box;margin:0 0 4px;appearance:none;-webkit-appearance:none;background:rgba(9,17,25,.85) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffd78b' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;border:1.5px solid rgba(255,215,139,.65);border-radius:12px;color:#fff;font-size:15px;font-weight:750;padding:12px 38px 12px 14px;cursor:pointer;text-shadow:none}
+.hero-select{display:block;width:100%;box-sizing:border-box;margin:0 0 2px;appearance:none;-webkit-appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffd78b' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 2px center;border:0;border-bottom:1px solid rgba(255,215,139,.75);border-radius:0;color:#fff;font-size:15px;font-weight:750;letter-spacing:.02em;line-height:1.3;min-height:36px;padding:7px 26px 7px 2px;cursor:pointer;text-shadow:0 1px 8px #000}
+.hero-select:focus{outline:none;border-bottom-color:#ffd78b}
 .hero-select optgroup,.hero-select option{color:#17202a}
 .btm-wait-card{flex:none;background:rgba(9,17,25,.84);border:1px solid rgba(255,215,139,.45);border-radius:18px;padding:13px 16px;text-align:center;min-width:124px;box-shadow:0 10px 26px #0007;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-shadow:none}
 .btm-wait-card .btm-label{font-size:9px;letter-spacing:.12em;color:#ffe0aa;font-weight:800;margin-bottom:3px}
@@ -191,7 +192,7 @@ button.refresh{border:0;border-radius:10px;background:#f1cc89;color:#282016;font
 <div class="anniv-strip" id="annivStrip"></div>
 <select class="hero-select" id="heroSelect" aria-label="アトラクションを選択"><option value="tdl:e3577b4a-f1d9-4ec5-aacf-b99977ea88c9" selected>ビッグサンダー・マウンテン</option></select>
 <section class="hero">
- <div class="hero-left"><div class="eyebrow" id="heroEyebrow">TOKYO DISNEYLAND</div><h1 id="heroTitle">BIG THUNDER<br>MOUNTAIN</h1></div>
+ <div class="hero-left"><div class="eyebrow" id="heroEyebrow">TOKYO DISNEY LAND</div><h1 id="heroTitle">BIG THUNDER<br>MOUNTAIN</h1></div>
  <div class="btm-wait-card" id="btmCard">
   <div class="btm-label">STANDBY WAIT</div>
   <div class="btm-time" id="btmWait">--<i>分</i></div>
@@ -563,7 +564,7 @@ function heroRange(){return heroSel.park==='tds'?seaRange:parkRange}
 function heroBgPrefix(){return heroIsBtm()?'':heroSel.id===INDY_ID?'indy_':(heroSel.park==='tds'?'tds_':'tdl_')}
 function applyHeroHead(){
  updateCostumeIcon();
- const eb=$('heroEyebrow');if(eb)eb.textContent=heroSel.park==='tds'?'TOKYO DISNEYSEA':'TOKYO DISNEYLAND';
+ const eb=$('heroEyebrow');if(eb)eb.textContent=heroSel.park==='tds'?'TOKYO DISNEY SEA':'TOKYO DISNEY LAND';
  const t=$('heroTitle');
  if(t){
   const en=(heroSel.en||jpName(heroSel.en)||'').toUpperCase();
@@ -1372,7 +1373,7 @@ function renderShowPanel(rows,park){
  $('showStamp').textContent=today.replaceAll('-','/');
  const fw=shows.find(x=>/スターブライト|花火/.test(x.name||''));
  const fwSub=$('fwSub');
- if(fwSub)fwSub.textContent=(fw?fw.name+' '+(firstTime(fw)==='99:99'?'':firstTime(fw)):'スターブライト・クリスマス 20:30')+(park==='tds'?'（シー）':'（ランド）');
+ if(fwSub)fwSub.textContent=(fw?fw.name+' '+(firstTime(fw)==='99:99'?'':firstTime(fw)):'スターブライト・クリスマス 20:30');
 }
 async function refreshShowPanel(force){
  const park=heroSel.park;
