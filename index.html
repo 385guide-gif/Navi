@@ -263,9 +263,9 @@ function jmaEmoji(text,code){
  if(t.includes('雪'))return'\u{1F328}\uFE0F';
  if(t.includes('雷'))return'\u26C8\uFE0F';
  if(t.includes('雨'))return t.includes('晴')?'\u{1F326}\uFE0F':'\u{1F327}\uFE0F';
- if(t.includes('霧'))return'\u{1F32B}\uFE0F';
  if(t.includes('晴'))return (t.includes('くもり')||t.includes('曇'))?'\u{1F324}\uFE0F':'\u2600\uFE0F';
  if(t.includes('くもり')||t.includes('曇'))return'\u2601\uFE0F';
+ if(t.includes('霧'))return'\u{1F32B}\uFE0F';
  const a=String(code||'')[0];
  return a==='1'?'\u2600\uFE0F':a==='3'?'\u{1F327}\uFE0F':a==='4'?'\u{1F328}\uFE0F':'\u2601\uFE0F';
 }
