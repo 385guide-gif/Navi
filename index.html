@@ -1382,17 +1382,41 @@ function renderHdrDate(){
 }
 (function(){
  const col=document.querySelector('.hdr-datecol');if(!col)return;
- col.style.touchAction='pan-y';col.style.cursor='pointer';
- let sx=null;
- col.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
- col.addEventListener('touchend',e=>{
+ col.style.touchAction='pan-y';col.style.cursor='pointer';col.style.overflow='hidden';
+ const inner=document.createElement('div');
+ inner.style.transition='transform .28s ease,opacity .28s ease';
+ while(col.firstChild)inner.appendChild(col.firstChild);
+ col.appendChild(inner);
+ let sx=null,dx=0;
+ function switchDay(dir){
+  inner.style.transform='translateX('+(dir<0?-46:46)+'px)';inner.style.opacity='0';
+  setTimeout(()=>{
+   crowdDayOffset=dir<0?1:0;renderHdrDate();renderCrowd();
+   inner.style.transition='none';
+   inner.style.transform='translateX('+(dir<0?46:-46)+'px)';
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    inner.style.transition='transform .28s ease,opacity .28s ease';
+    inner.style.transform='translateX(0)';inner.style.opacity='1';
+   }));
+  },180);
+ }
+ col.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;dx=0;inner.style.transition='none'},{passive:true});
+ col.addEventListener('touchmove',e=>{
   if(sx==null)return;
-  const dx=e.changedTouches[0].clientX-sx;sx=null;
-  if(Math.abs(dx)>30)col.dataset.swiped='1';
-  if(dx<-30&&crowdDayOffset<1){crowdDayOffset=1;renderHdrDate();renderCrowd()}
-  else if(dx>30&&crowdDayOffset>0){crowdDayOffset=0;renderHdrDate();renderCrowd()}
+  dx=e.touches[0].clientX-sx;
+  const lim=(crowdDayOffset===0&&dx>0)||(crowdDayOffset===1&&dx<0)?dx*0.25:dx;
+  inner.style.transform='translateX('+lim+'px)';
+  inner.style.opacity=String(Math.max(.35,1-Math.abs(lim)/160));
  },{passive:true});
- col.addEventListener('click',()=>{if(col.dataset.swiped){delete col.dataset.swiped;return}crowdDayOffset=crowdDayOffset?0:1;renderHdrDate();renderCrowd()});
+ col.addEventListener('touchend',()=>{
+  if(sx==null)return;sx=null;
+  inner.style.transition='transform .28s ease,opacity .28s ease';
+  if(dx<-36&&crowdDayOffset<1){col.dataset.swiped='1';switchDay(-1)}
+  else if(dx>36&&crowdDayOffset>0){col.dataset.swiped='1';switchDay(1)}
+  else{inner.style.transform='translateX(0)';inner.style.opacity='1'}
+  dx=0;
+ },{passive:true});
+ col.addEventListener('click',()=>{if(col.dataset.swiped){delete col.dataset.swiped;return}switchDay(crowdDayOffset?1:-1)});
 })();
 const SHOWCSVS={tdl:'tdl_show_schedule.csv',tds:'tds_show_schedule.csv'};
 const showRowsCache={};let showRenderSeq=0;
