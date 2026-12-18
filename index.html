@@ -373,8 +373,10 @@ async function loadJma(){
    ${dayAfterCode?`<div class="jma-day"><span>明後日</span><span class="jma-emoji" title="${esc(dayAfterText||'')}">${jmaEmoji(dayAfterText,dayAfterCode)}</span><b style="font-size:10px;color:#9fb0bd">気温予報なし</b></div>`:''}
   </div>
  `;
- const hw=$('hdrWeather');
- if(hw){hw.innerHTML=`<span class="hw-icon">${jmaEmoji(w.weathers?.[0],todayCode)}</span><span class="hw-temps">${todayMax}° / ${todayMin}°</span>`}
+ window.hdrWeatherHtml=[
+  `<span class="hw-icon">${jmaEmoji(w.weathers?.[0],todayCode)}</span><span class="hw-temps">${todayMax}° / ${todayMin}°</span>`,
+  `<span class="hw-icon">${jmaEmoji(w.weathers?.[1],tomorrowCode)}</span><span class="hw-temps">${tomorrowMax}° / ${tomorrowMin}°</span>`];
+ renderHdrDay();
  $('jmaStamp').textContent='発表 '+new Date(shortTerm.reportDatetime).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tokyo'});
 }
 async function loadHourly(){
@@ -1336,16 +1338,22 @@ function initBtmPager(){
 
 function renderHours(schedule){
  const today=dateTokyo();
+ const tmr=dateTokyo(new Date(Date.now()+86400000));
+ const fmt=d=>{const o=schedule.filter(x=>x.date===d).find(x=>x.type==='OPERATING');return o?`${timeTokyo(o.openingTime)}〜${timeTokyo(o.closingTime)}`:'未掲載'};
+ window.hdrHoursTdl=[fmt(today),fmt(tmr)];
  const rows=schedule.filter(x=>x.date===today);
  const op=rows.find(x=>x.type==='OPERATING');
- $('hdrTdlHours').textContent=op?`${timeTokyo(op.openingTime)}〜${timeTokyo(op.closingTime)}`:'未掲載';
+ renderHdrDay();
  if(op){parkRange={open:tokyoMinutes(new Date(op.openingTime)),close:tokyoMinutes(new Date(op.closingTime))}}
  renderBtmGraph();
 }
 function renderSeaHours(schedule){
  const today=dateTokyo();
+ const tmr=dateTokyo(new Date(Date.now()+86400000));
+ const fmt=d=>{const o=(schedule||[]).filter(x=>x.date===d).find(x=>x.type==='OPERATING');return o?`${timeTokyo(o.openingTime)}〜${timeTokyo(o.closingTime)}`:'未掲載'};
+ window.hdrHoursTds=[fmt(today),fmt(tmr)];
  const op=(schedule||[]).filter(x=>x.date===today).find(x=>x.type==='OPERATING');
- $('hdrSeaHours').textContent=op?`${timeTokyo(op.openingTime)}〜${timeTokyo(op.closingTime)}`:'未掲載';
+ renderHdrDay();
  if(op)seaRange={open:tokyoMinutes(new Date(op.openingTime)),close:tokyoMinutes(new Date(op.closingTime))};
  if(heroSel.park==='tds'){updateHeroCard();renderBtmGraph()}
 }
@@ -1374,6 +1382,12 @@ function jpHolidays(year){
  return H;
 }
 function jpHoliday(y,m,d){return jpHolidays(y)[m+'/'+d]||''}
+function renderHdrDay(){
+ const off=(typeof crowdDayOffset!=='undefined'?crowdDayOffset:0);
+ const hw=$('hdrWeather');if(hw&&window.hdrWeatherHtml)hw.innerHTML=window.hdrWeatherHtml[off];
+ const t=$('hdrTdlHours');if(t&&window.hdrHoursTdl)t.textContent=window.hdrHoursTdl[off];
+ const sd=$('hdrSeaHours');if(sd&&window.hdrHoursTds)sd.textContent=window.hdrHoursTds[off];
+}
 function renderHdrDate(){
  const parts=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'numeric',day:'numeric',weekday:'short'}).formatToParts(new Date(Date.now()+(typeof crowdDayOffset!=='undefined'?crowdDayOffset:0)*86400000));
  const g=t=>(parts.find(x=>x.type===t)||{}).value||'';
@@ -1381,17 +1395,17 @@ function renderHdrDate(){
  const hd=$('hdrHoliday');if(hd)hd.textContent=jpHoliday(+g('year'),+g('month'),+g('day'));
 }
 (function(){
- const col=document.querySelector('.hdr-datecol');if(!col)return;
+ const col=document.querySelector('header');if(!col)return;
  col.style.touchAction='pan-y';col.style.cursor='pointer';col.style.overflow='hidden';
  const inner=document.createElement('div');
- inner.style.transition='transform .28s ease,opacity .28s ease';
+ inner.style.transition='transform .28s ease,opacity .28s ease';inner.style.display='flex';inner.style.justifyContent='space-between';inner.style.alignItems='center';inner.style.gap='8px';inner.style.width='100%';
  while(col.firstChild)inner.appendChild(col.firstChild);
  col.appendChild(inner);
  let sx=null,dx=0;
  function switchDay(dir){
   inner.style.transform='translateX('+(dir<0?-46:46)+'px)';inner.style.opacity='0';
   setTimeout(()=>{
-   crowdDayOffset=dir<0?1:0;renderHdrDate();renderCrowd();
+   crowdDayOffset=dir<0?1:0;renderHdrDate();renderCrowd();renderHdrDay();
    inner.style.transition='none';
    inner.style.transform='translateX('+(dir<0?46:-46)+'px)';
    requestAnimationFrame(()=>requestAnimationFrame(()=>{
