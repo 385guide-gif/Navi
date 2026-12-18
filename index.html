@@ -292,10 +292,11 @@ async function loadCrowd(){
   renderCrowd();
  }catch(e){}
 }
+let crowdDayOffset=0;
 function crowdLevel(){
  if(!crowdDaily||!crowdDaily.length)return null;
  const park=heroSel.park==='tds'?'TDS':'TDL';
- const wd='日月火水木金土'[new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Tokyo'})).getDay()];
+ const wd='日月火水木金土'[(new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Tokyo'})).getDay()+crowdDayOffset)%7];
  const rows=crowdDaily.filter(r=>r.park===park);
  if(!rows.length)return null;
  const same=rows.filter(r=>r.wd===wd).slice(-4);
@@ -304,8 +305,8 @@ function crowdLevel(){
  // 今日の降水予報で補正（雨の日は待ち時間が下がる）
  try{
   if(weather?.hourly){
-   const today=dateTokyo();let pr=0;
-   weather.hourly.time.forEach((t,i)=>{if(t.startsWith(today))pr+=Number(weather.hourly.precipitation[i]||0)});
+   const target=new Date(Date.now()+crowdDayOffset*86400000);const tstr=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(target);let pr=0;
+   weather.hourly.time.forEach((t,i)=>{if(t.startsWith(tstr))pr+=Number(weather.hourly.precipitation[i]||0)});
    if(pr>=5)adj*=0.75;else if(pr>=1)adj*=0.85;else if(pr>=0.3)adj*=0.93;
   }
  }catch(e){}
@@ -1374,11 +1375,25 @@ function jpHolidays(year){
 }
 function jpHoliday(y,m,d){return jpHolidays(y)[m+'/'+d]||''}
 function renderHdrDate(){
- const parts=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'numeric',day:'numeric',weekday:'short'}).formatToParts(new Date());
+ const parts=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'numeric',day:'numeric',weekday:'short'}).formatToParts(new Date(Date.now()+(typeof crowdDayOffset!=='undefined'?crowdDayOffset:0)*86400000));
  const g=t=>(parts.find(x=>x.type===t)||{}).value||'';
  const el=$('hdrDate');if(el)el.textContent=`${g('year')}年${g('month')}月${g('day')}日（${g('weekday')}）`;
  const hd=$('hdrHoliday');if(hd)hd.textContent=jpHoliday(+g('year'),+g('month'),+g('day'));
 }
+(function(){
+ const col=document.querySelector('.hdr-datecol');if(!col)return;
+ col.style.touchAction='pan-y';col.style.cursor='pointer';
+ let sx=null;
+ col.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+ col.addEventListener('touchend',e=>{
+  if(sx==null)return;
+  const dx=e.changedTouches[0].clientX-sx;sx=null;
+  if(Math.abs(dx)>30)col.dataset.swiped='1';
+  if(dx<-30&&crowdDayOffset<1){crowdDayOffset=1;renderHdrDate();renderCrowd()}
+  else if(dx>30&&crowdDayOffset>0){crowdDayOffset=0;renderHdrDate();renderCrowd()}
+ },{passive:true});
+ col.addEventListener('click',()=>{if(col.dataset.swiped){delete col.dataset.swiped;return}crowdDayOffset=crowdDayOffset?0:1;renderHdrDate();renderCrowd()});
+})();
 const SHOWCSVS={tdl:'tdl_show_schedule.csv',tds:'tds_show_schedule.csv'};
 const showRowsCache={};let showRenderSeq=0;
 const SHOW_HIDE=['ミッキーのレインボー・ルアウ'];
