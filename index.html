@@ -32,6 +32,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:8px;pad
 .hdr-left{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}
 .hdr-weather{display:flex;flex-direction:column;align-items:center;line-height:1.15;min-width:46px}
 .hw-icon{font-size:25px;line-height:1.1}
+.hdr-crowd{display:flex;gap:2px;align-items:center;min-height:14px;margin-top:1px}
+.hdr-crowd svg{display:block}
 .hw-temps{font-size:11px;font-weight:700;color:#fff;white-space:nowrap}
 .hdr-parks{display:flex;flex-direction:column;gap:3px;flex:none}
 .hdr-park{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;white-space:nowrap}
@@ -168,7 +170,7 @@ button.refresh{border:0;border-radius:10px;background:#f1cc89;color:#282016;font
 <div class="bg-layer" id="bgA"></div><div class="bg-layer" id="bgB"></div>
 <div class="pull-ind" id="pullInd">↓ 引っ張って更新</div>
 <main>
-<header><div class="hdr-left"><div class="hdr-datecol"><div class="hdr-date" id="hdrDate">----年--月--日（-）</div><div class="hdr-holiday" id="hdrHoliday"></div></div><div class="hdr-weather" id="hdrWeather"></div></div><div class="hdr-parks"><div class="hdr-park"><span class="park-pill tdl">TDL</span><span class="hdr-hours tdl" id="hdrTdlHours">取得中</span></div><div class="hdr-park"><span class="park-pill tds">TDS</span><span class="hdr-hours tds" id="hdrSeaHours">取得中</span></div></div></header>
+<header><div class="hdr-left"><div class="hdr-datecol"><div class="hdr-date" id="hdrDate">----年--月--日（-）</div><div class="hdr-holiday" id="hdrHoliday"></div><div class="hdr-crowd" id="hdrCrowd"></div></div><div class="hdr-weather" id="hdrWeather"></div></div><div class="hdr-parks"><div class="hdr-park"><span class="park-pill tdl">TDL</span><span class="hdr-hours tdl" id="hdrTdlHours">取得中</span></div><div class="hdr-park"><span class="park-pill tds">TDS</span><span class="hdr-hours tds" id="hdrSeaHours">取得中</span></div></div></header>
 <div class="amedas-bar" id="amedasBar">
  <div class="amedas-top">
  <div class="amedas-left">
@@ -176,7 +178,7 @@ button.refresh{border:0;border-radius:10px;background:#f1cc89;color:#282016;font
    <div class="amedas-item"><span>気温</span><strong id="currentTemp">--<em> ℃</em></strong></div>
    <div class="amedas-item"><span>風速</span><strong id="currentWind">--<em> m/s</em></strong></div>
    <div class="amedas-item"><span>風向</span><strong id="currentDirection" style="font-size:13px;color:#fff">--</strong></div>
-   <div class="amedas-item"><span>降水量(10分)</span><strong id="currentPrecip">--<em> mm</em></strong></div>
+   <div class="amedas-item" id="precipItem" style="margin-left:-8px"><span>降水量(10分)</span><strong id="currentPrecip">--<em> mm</em></strong></div>
    <span class="obs-time" id="amedasTime">--</span>
   </div>
   <div class="warn-row" id="warnRow"></div>
@@ -269,6 +271,56 @@ function jmaEmoji(text,code){
  const a=String(code||'')[0];
  return a==='1'?'\u2600\uFE0F':a==='3'?'\u{1F327}\uFE0F':a==='4'?'\u{1F328}\uFE0F':'\u2601\uFE0F';
 }
+
+let crowdDaily=null;
+async function loadCrowd(){
+ try{
+  const r=await fetch('wait_daily.csv',{cache:'no-store'});
+  if(!r.ok)return;
+  const text=await r.text();
+  const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+  const head=lines[0].split(',');
+  const di=head.indexOf('date'),wi=head.indexOf('weekday'),pi=head.indexOf('park'),mi=head.indexOf('max');
+  const days={};
+  for(let i=1;i<lines.length;i++){
+   const c=lines[i].split(',');
+   if(c.length<=mi)continue;
+   const key=c[di]+'|'+c[wi]+'|'+c[pi];
+   (days[key]=days[key]||[]).push(Number(c[mi])||0);
+  }
+  crowdDaily=Object.entries(days).map(([k,v])=>{const[date,wd,park]=k.split('|');return{date,wd,park,avgMax:v.reduce((a,b)=>a+b,0)/v.length}});
+  renderCrowd();
+ }catch(e){}
+}
+function crowdLevel(){
+ if(!crowdDaily||!crowdDaily.length)return null;
+ const park=heroSel.park==='tds'?'TDS':'TDL';
+ const wd='日月火水木金土'[new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Tokyo'})).getDay()];
+ const rows=crowdDaily.filter(r=>r.park===park);
+ if(!rows.length)return null;
+ const same=rows.filter(r=>r.wd===wd).slice(-4);
+ const base=(same.length?same:rows.slice(-7)).reduce((a,r)=>a+r.avgMax,0)/(same.length?same.length:Math.min(7,rows.length));
+ let adj=base;
+ // 今日の降水予報で補正（雨の日は待ち時間が下がる）
+ try{
+  if(weather?.hourly){
+   const today=dateTokyo();let pr=0;
+   weather.hourly.time.forEach((t,i)=>{if(t.startsWith(today))pr+=Number(weather.hourly.precipitation[i]||0)});
+   if(pr>=5)adj*=0.75;else if(pr>=1)adj*=0.85;else if(pr>=0.3)adj*=0.93;
+  }
+ }catch(e){}
+ const th=park==='TDS'?[45,58,70,82]:[24,32,40,48];
+ let lv=1;while(lv<5&&adj>=th[lv-1])lv++;
+ return lv;
+}
+function renderCrowd(){
+ const el=$('hdrCrowd');if(!el)return;
+ const lv=crowdLevel();
+ if(!lv){el.innerHTML='';return}
+ const cols=['#5ac878','#8cd25a','#f0c850','#f58c3c','#eb463c'];
+ const person=c=>`<svg width="11" height="14" viewBox="0 0 24 30"><circle cx="12" cy="6" r="5" fill="${c}"/><path d="M12 13c-5 0-8 3-8 7v10h16V20c0-4-3-7-8-7z" fill="${c}"/></svg>`;
+ el.innerHTML=[1,2,3,4,5].map(i=>person(i<=lv?cols[lv-1]:'rgba(255,255,255,.22)')).join('');
+}
 async function loadJma(){
  const data=await json(JMA,'気象庁データを取得できません');
  const shortTerm=data[0];
@@ -326,7 +378,7 @@ async function loadJma(){
 }
 async function loadHourly(){
  weather=await json(WEATHER,'1時間ごとの天気予報を取得できません');
- renderHourly();renderFireworks();updateBackground();
+ renderHourly();renderFireworks();updateBackground();renderCrowd();
 }
 function renderHourly(){
  if(!weather?.hourly){$('hourly').innerHTML='<div class="empty">時間別予報がありません</div>';return}
@@ -406,7 +458,7 @@ async function loadAmedas(){
  const wdCode=val(d.windDirection),wsVal=val(d.wind);
  if(wdCode!=null&&Number(wdCode)!==0){const toward=(Number(wdCode)*22.5+180)%360;const wv=Number(wsVal);const wc=!Number.isFinite(wv)||wv<1?'#dce1dc':wv<5?'#29aaff':wv<8?'#1e5aff':wv<12?'#ffdc00':wv<18?'#ff8c00':'#ff281e';$('currentDirection').innerHTML=windDir(wdCode).replace('風','')+` <svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-1px;transform:rotate(${toward}deg)"><path d="M12 1 L20 22 L12 16 L4 22 Z" fill="${wc}"/></svg>`}
  else $('currentDirection').textContent=wdCode!=null?'静穏':'--';
- const pv=val(d.precipitation10m);$('currentPrecip').innerHTML=`${pv!=null&&Number.isFinite(Number(pv))?Number(pv).toFixed(1):'--'}<em> mm</em>`;
+ const pv=val(d.precipitation10m);const pvNum=pv!=null&&Number.isFinite(Number(pv))?Number(pv):null;$('currentPrecip').innerHTML=`${pvNum!=null?pvNum.toFixed(1):'--'}<em> mm</em>`;const pi=$('precipItem');if(pi)pi.style.display=(pvNum!=null&&pvNum>0)?'':'none';
  const dtm=d.dataTime?.[0]||'';$('amedasTime').textContent=dtm?dtm.split(' ').pop():'--';
   const ws=val(d.wind),wd=val(d.windDirection);
   if(ws!=null&&wd!=null&&Number.isFinite(Number(ws))){amedasObs={speed:Number(ws),deg:Number(wd),pr1h:Number.isFinite(Number(val(d.precipitation1h)))?Number(val(d.precipitation1h)):0,p10m:Number.isFinite(Number(val(d.precipitation10m)))?Number(val(d.precipitation10m)):0};renderFireworks()}
@@ -563,7 +615,7 @@ function heroIsBtm(){return heroSel.id===BTM_ID}
 function heroRange(){return heroSel.park==='tds'?seaRange:parkRange}
 function heroBgPrefix(){return heroIsBtm()?'':heroSel.id===INDY_ID?'indy_':(heroSel.park==='tds'?'tds_':'tdl_')}
 function applyHeroHead(){
- updateCostumeIcon();
+ updateCostumeIcon();renderCrowd();
  const eb=$('heroEyebrow');if(eb)eb.textContent=heroSel.park==='tds'?'TOKYO DISNEY SEA':'TOKYO DISNEY LAND';
  const t=$('heroTitle');
  if(t){
@@ -1681,7 +1733,7 @@ function updateBackground(){
 }
 async function refresh(){
  const b=$('refreshBtn');b.disabled=true;b.textContent='更新中…';
- const jobs=[['jma',loadJma],['hourly',loadHourly],['amedas',loadAmedas],['park',loadPark],['shows',loadShows],['closures',loadClosurePeriods],['warnings',loadWarnings],['anniv',loadAnniversaries],['dpa',loadDpaSellouts]];
+ const jobs=[['jma',loadJma],['hourly',loadHourly],['amedas',loadAmedas],['park',loadPark],['shows',loadShows],['closures',loadClosurePeriods],['warnings',loadWarnings],['anniv',loadAnniversaries],['dpa',loadDpaSellouts],['crowd',loadCrowd]];
  const out=await Promise.allSettled(jobs.map(x=>x[1]()));
  out.forEach((r,i)=>{if(r.status==='rejected'){const id=jobs[i][0];const map={jma:'jmaSummary',hourly:'hourly',amedas:'amedasTime',park:'topRides',shows:'showList'};if(id==='amedas'){$('amedasTime').textContent='取得エラー'}else{$(map[id]).innerHTML=`<div class="error">${esc(r.reason?.message||'取得エラー')}</div>`}}});
  renderHdrDate();
