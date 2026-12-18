@@ -283,7 +283,7 @@ async function loadCrowd(){
   const di=head.indexOf('date'),wi=head.indexOf('weekday'),pi=head.indexOf('park'),mi=head.indexOf('max');
   const days={};
   for(let i=1;i<lines.length;i++){
-   const c=lines[i].split(',');
+   const c=[];let cur='',q=false;for(const ch of lines[i]){if(ch==='"')q=!q;else if(ch===','&&!q){c.push(cur);cur=''}else cur+=ch}c.push(cur);
    if(c.length<=mi)continue;
    const key=c[di]+'|'+c[wi]+'|'+c[pi];
    (days[key]=days[key]||[]).push(Number(c[mi])||0);
