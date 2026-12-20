@@ -1755,6 +1755,8 @@ function pickBackground(nowMin,srMin,ssMin,code,precip,prefix){
  else if(nowMin>=600&&nowMin<ssMin-60)period='day';
  else if(nowMin>=ssMin-60&&nowMin<ssMin+40)period='evening';
  else period='night';
+ const snowing=((code>=71&&code<=77)||code===85||code===86);
+ if(snowing)return 'bg_'+prefix+(period==='night'?'night_snow':'snow')+'.jpg';
  const raining=((code>=51&&code<=67)||(code>=80&&code<=82)||code>=95||Number(precip||0)>0);
  if(raining)return 'bg_'+prefix+(period==='night'?'night_rain':'rain')+'.jpg';
  const cloudy=(code===2||code===3||code===45||code===48);
