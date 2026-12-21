@@ -301,17 +301,16 @@ function crowdLevel(){
  if(!rows.length)return null;
  const same=rows.filter(r=>r.wd===wd).slice(-4);
  const base=(same.length?same:rows.slice(-7)).reduce((a,r)=>a+r.avgMax,0)/(same.length?same.length:Math.min(7,rows.length));
- let adj=base;
- // 今日の降水予報で補正（雨の日は待ち時間が下がる）
+ const th=park==='TDS'?[45,58,70,82]:[24,32,40,48];
+ let lv=1;while(lv<5&&base>=th[lv-1])lv++;
+ // 雨の日はレベル-1（弱めの補正）
  try{
   if(weather?.hourly){
    const target=new Date(Date.now()+crowdDayOffset*86400000);const tstr=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(target);let pr=0;
    weather.hourly.time.forEach((t,i)=>{if(t.startsWith(tstr))pr+=Number(weather.hourly.precipitation[i]||0)});
-   if(pr>=5)adj*=0.75;else if(pr>=1)adj*=0.85;else if(pr>=0.3)adj*=0.93;
+   if(pr>=1)lv=Math.max(1,lv-1);
   }
  }catch(e){}
- const th=park==='TDS'?[45,58,70,82]:[24,32,40,48];
- let lv=1;while(lv<5&&adj>=th[lv-1])lv++;
  return lv;
 }
 function renderCrowd(){
