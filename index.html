@@ -294,6 +294,9 @@ async function loadCrowd(){
 }
 let crowdDayOffset=0;
 function crowdLevel(){
+ const crowdOverride={'2026-12-21':3};
+ const todayStr=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Date.now()+crowdDayOffset*86400000));
+ if(crowdOverride[todayStr])return crowdOverride[todayStr];
  if(!crowdDaily||!crowdDaily.length)return null;
  const park=heroSel.park==='tds'?'TDS':'TDL';
  const wd='日月火水木金土'[(new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Tokyo'})).getDay()+crowdDayOffset)%7];
