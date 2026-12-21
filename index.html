@@ -1775,7 +1775,8 @@ function updateBackground(){
   const i=weather.hourly.time.indexOf(dateTokyo()+'T'+hh+':00');
   if(i>=0){code=weather.hourly.weather_code[i];precip=weather.hourly.precipitation[i]}
  }
- const file=pickBackground(now,sr,ss,code,precip,heroBgPrefix());
+ const bgParam=new URLSearchParams(location.search).get('bg');
+ const file=(bgParam&&['morning','day','evening','night','cloudy','rain','night_cloudy','night_rain','snow','night_snow'].includes(bgParam))?'bg_'+heroBgPrefix()+bgParam+'.jpg':pickBackground(now,sr,ss,code,precip,heroBgPrefix());
  if(file===bgFile)return;
  const layers=[$('bgA'),$('bgB')];
  if(!layers[0]||!layers[1])return;
