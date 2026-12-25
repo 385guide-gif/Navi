@@ -1117,6 +1117,20 @@ function renderBtmGraph(){
   seg=[];
  };
  samples.forEach(p=>{if(p.w==null){flush(false)}else{seg.push(p)}});flush(true);
+ // 一時休止は0まで落として赤線
+ stops.forEach(st=>{
+  const end=st.end!=null?st.end:Math.min(now,close);
+  if(st.start<=open||end<=st.start)return;
+  if(btmCut!=null&&st.start>=btmCut)return;
+  if(st.end==null&&st.start>=close-15)return;
+  const prev=[...samples].reverse().find(x=>x.w!=null&&x.m<st.start);
+  const next=samples.find(x=>x.w!=null&&x.m>=end);
+  const rp=[];
+  if(prev)rp.push(`${X(st.start).toFixed(1)},${Y(prev.w).toFixed(1)}`);
+  rp.push(`${X(st.start).toFixed(1)},${Y(0).toFixed(1)}`,`${X(end).toFixed(1)},${Y(0).toFixed(1)}`);
+  if(next&&st.end!=null)rp.push(`${X(end).toFixed(1)},${Y(next.w).toFixed(1)}`);
+  g+=`<polyline points="${rp.join(' ')}" fill="none" stroke="#ff5a4a" stroke-width="2" stroke-linejoin="round" stroke-linecap="square"/>`;
+ });
  const valid=samples.filter(x=>x.w!=null);
  if(valid.length){const lp=valid[valid.length-1];g+=`<circle cx="${X(lp.m)}" cy="${Y(lp.w)}" r="4" fill="#ffd78b" stroke="#17202a" stroke-width="1.5"/><text x="${Math.min(X(lp.m),W-40)}" y="${Math.max(Y(lp.w)-8,10)}" fill="#ffe0a5" font-size="11" font-weight="bold" text-anchor="middle">${lp.w}分</text>`}
  // ラインカット▽（上辺を線の上辺にそろえ、先端から下に垂らす。今日は赤、昨日は線の色）
