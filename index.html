@@ -1278,6 +1278,17 @@ function renderPastPage(ds){
   seg=[];
  };
  samples.forEach(p=>{if(p.w==null)flush();else seg.push(p)});flush();
+ stops.forEach(st=>{
+  if(st.start<=open||st.end==null||st.end<=st.start)return;
+  if(e.cut!=null&&st.start>=e.cut)return;
+  const prev=[...samples].reverse().find(x=>x.w!=null&&x.m<st.start);
+  const next=samples.find(x=>x.w!=null&&x.m>=st.end);
+  const rp=[];
+  if(prev)rp.push(`${X(st.start).toFixed(1)},${Y(prev.w).toFixed(1)}`);
+  rp.push(`${X(st.start).toFixed(1)},${Y(0).toFixed(1)}`,`${X(Math.min(st.end,close)).toFixed(1)},${Y(0).toFixed(1)}`);
+  if(next)rp.push(`${X(Math.min(st.end,close)).toFixed(1)},${Y(next.w).toFixed(1)}`);
+  g+=`<polyline points="${rp.join(' ')}" fill="none" stroke="#ff5a4a" stroke-width="2" stroke-linejoin="round" stroke-linecap="square"/>`;
+ });
  const lp=valid[valid.length-1];
  g+=`<circle cx="${X(lp.m)}" cy="${Y(lp.w)}" r="4" fill="#ffd78b" stroke="#17202a" stroke-width="1.5"/><text x="${Math.min(X(lp.m),W-40)}" y="${Math.max(Y(lp.w)-8,10)}" fill="#ffe0a5" font-size="11" font-weight="bold" text-anchor="middle">${lp.w}分</text>`;
  const tri=(cx,topY,fill)=>`<polygon points="${cx.toFixed(1)},${topY.toFixed(1)} ${(cx+7).toFixed(1)},${topY.toFixed(1)} ${(cx+3.5).toFixed(1)},${(topY+6).toFixed(1)}" fill="${fill}"/>`;
@@ -1607,6 +1618,17 @@ function renderRidePastPage(el,e){
   seg=[];
  };
  samples.forEach(p=>{if(p.w==null)flush();else seg.push(p)});flush();
+ stops.forEach(st=>{
+  if(st.start<=open||st.end==null||st.end<=st.start)return;
+  if(e.cut!=null&&st.start>=e.cut)return;
+  const prev=[...samples].reverse().find(x=>x.w!=null&&x.m<st.start);
+  const next=samples.find(x=>x.w!=null&&x.m>=st.end);
+  const rp=[];
+  if(prev)rp.push(`${X(st.start).toFixed(1)},${Y(prev.w).toFixed(1)}`);
+  rp.push(`${X(st.start).toFixed(1)},${Y(0).toFixed(1)}`,`${X(Math.min(st.end,close)).toFixed(1)},${Y(0).toFixed(1)}`);
+  if(next)rp.push(`${X(Math.min(st.end,close)).toFixed(1)},${Y(next.w).toFixed(1)}`);
+  g+=`<polyline points="${rp.join(' ')}" fill="none" stroke="#ff5a4a" stroke-width="2" stroke-linejoin="round" stroke-linecap="square"/>`;
+ });
  const lp=valid[valid.length-1];
  g+=`<circle cx="${X(lp.m)}" cy="${Y(lp.w)}" r="4" fill="#ffd78b" stroke="#17202a" stroke-width="1.5"/><text x="${Math.min(X(lp.m),W-40)}" y="${Math.max(Y(lp.w)-8,10)}" fill="#ffe0a5" font-size="11" font-weight="bold" text-anchor="middle">${lp.w}分</text>`;
  const tri=(cx,topY,fill)=>`<polygon points="${cx.toFixed(1)},${topY.toFixed(1)} ${(cx+7).toFixed(1)},${topY.toFixed(1)} ${(cx+3.5).toFixed(1)},${(topY+6).toFixed(1)}" fill="${fill}"/>`;
